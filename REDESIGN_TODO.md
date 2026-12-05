@@ -1,0 +1,52 @@
+# Redesign: what is left before release
+
+Branch `redesign/home`. Design source: Stitch project "Wig E-Commerce Design".
+Search the code for `TODO(redesign)` to find each place mentioned here.
+
+## Done
+
+- Design tokens, fonts (Playfair Display + Manrope, both with Cyrillic), buttons, tags: `src/styles/design-system.css`
+- New header (contact bar, search, favourites, cart total, menu row, mobile drawer) and bottom tab bar on phones
+- New footer
+- Home page: hero, categories, best sellers, consultation banner, guides, store with Google map, benefits
+- Product card (used on the home page, catalog, favourites, search): material tag, favourite heart, colour thumbnails, "Купити" button
+- Favourites: work fully, stored in the browser (`localStorage`), page `/favorites`
+- All new texts in Ukrainian and Russian
+
+## Needs your action
+
+### Accessories category
+The site already shows "Аксесуари" (category id `4`, url `/products/accessories`) in the menu, footer and home page.
+- [ ] Add products with `category_id = 4` in the database. Until then `/products/accessories` is empty.
+- [ ] Add a photo: set it in `CATEGORY_IMAGES` in `src/utils/constants.js` (now `null`, so a drawn placeholder is shown).
+- [ ] `src/pages/api/merchant-feed.js`: add the Google product category and name for accessories (now they fall back to wigs).
+- [ ] `scripts/generate-sitemap.js`: add `accessories` to its own category list once there are products.
+
+### Search
+The header search opens `/search?q=…`, which calls `GET /v2/products?q=…`.
+- [ ] Deploy `hair-shop-worker` (the `q` filter is added there, not deployed). Until then the API ignores `q` and the search page lists all products.
+- To hide search until then: `FEATURES.SEARCH = false` in `src/utils/constants.js`.
+
+### Profile
+Customer accounts do not exist. The icon in the header is shown, does nothing, and says "Особистий кабінет — незабаром".
+- [ ] Decide: build accounts (API: registration/login, orders history) or hide the icon with `FEATURES.PROFILE = false`.
+
+### Telegram / Viber
+All contacts are in one place: `CONTACTS` in `src/utils/constants.js`.
+The current values are taken from the old footer (`t.me/perukytut`, Viber `+380932054774`).
+- [ ] Check them or replace them there.
+
+### Photos
+- [ ] Hero: uses the old `/hero_image.webp`. A new photo in the warm cream style of the design would fit better.
+- [ ] Guides: use the old `/care.webp` and `/WigsColors.webp`.
+
+## Not used from the design on purpose
+
+- Claims that cannot be confirmed: "1 200+ клієнтів", "350+ моделей", "80+ відтінків", "сертифікована якість", "гіпоалергенні", "відповідаємо за 15 хвилин", "відправка в день замовлення", "анонімне пакування". They were replaced with facts the site already states (Нова пошта 1–3 days, cash on delivery, return conditions, store address and hours).
+- Flat colour dots on product cards: the real variant photos are shown as round thumbnails instead.
+- Material Symbols font: icons are inline SVG (`src/components/ui/UiIcon.jsx`) plus the existing brand icons.
+
+## Next pages to redesign
+
+Catalog (`/products/[slug]`), product page, cart & checkout, care guide — all have Stitch screens.
+They still use the old styles (`variables.css`, `pages.module.css`) but already get the new header, footer, fonts and product card.

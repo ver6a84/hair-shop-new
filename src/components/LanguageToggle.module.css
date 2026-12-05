@@ -1,0 +1,36 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--r-sm);
+  background: var(--c-surface-container);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.divider {
+  color: var(--c-outline-variant);
+}
+
+.active {
+  color: var(--c-primary);
+  font-weight: 700;
+}
+
+.link {
+  color: var(--c-text-muted);
+  transition: color 0.15s ease;
+}
+
+.link:hover {
+  color: var(--c-text-primary);
+}

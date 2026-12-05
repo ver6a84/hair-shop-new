@@ -44,6 +44,13 @@
   --transition-normal: 0.3s ease;
   --transition-slow: 0.5s ease;
 
-  --header-height: 60px;
+  /* height of the sticky header (main row, plus the menu row from 1024px) */
+  --header-height: 64px;
 
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 114px;
+  }
 }

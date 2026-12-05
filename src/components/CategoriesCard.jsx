@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import styles from './CategoriesCard.module.css'
-import { CATEGORIES_URLS } from '@/utils/constants'
+import { CATEGORIES_URLS, CATEGORY_IMAGES } from '@/utils/constants'
 import { useTranslation } from '@/hooks/useTranslation'
 
 export default function CategoriesCard({ categoryId }) {
@@ -16,6 +16,10 @@ export default function CategoriesCard({ categoryId }) {
 
   return (
     <Link href={`/products/${url}`} className={styles['offers-card']}>
+      {/* TODO(redesign): categories without a photo yet (accessories) */}
+      {!CATEGORY_IMAGES[categoryId] ? (
+        <div className={styles['card-image']} style={{ aspectRatio: '3 / 4', background: 'linear-gradient(135deg, #f4efe6, #efe6d8)' }} />
+      ) : (
       <img
       src={`/${url}.webp`} 
       loading='lazy' 
@@ -26,6 +30,7 @@ export default function CategoriesCard({ categoryId }) {
       height={768}
       className={styles['card-image']}
       />
+      )}
       <h2 className={styles['card-title']}>{title}</h2>
     </Link>
   )

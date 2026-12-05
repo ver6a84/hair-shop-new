@@ -1,123 +1,162 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import styles from './ProductCard.module.css'
 import { getImageUrlByKey } from '@/api/images'
-import { CATEGORIES_URLS } from '@/utils/constants'
+import { CATEGORIES_URLS, FEATURES } from '@/utils/constants'
 import { getLocalizedField } from '@/utils/i18n'
+import { formatPrice } from '@/utils/format'
 import { useTranslation } from '@/hooks/useTranslation'
-import Icon from './icon'
+import { useCart, useFavorites } from '@/context'
+import { useSwatchRow } from '@/hooks/useSwatchRow'
+import UiIcon from './ui/UiIcon'
 import Rating from '@/components/Rating.jsx'
 
-export default function ProductCard({ product }) {
+const HAIR_TYPE_TAG = { 1: 'natural', 2: 'synthetic' }
+
+export default function ProductCard({ product, className = '' }) {
   const [selectedVariant, setSelectedVariant] = useState(0)
-  const variantsRef = useRef(null)
+  const [isAdded, setIsAdded] = useState(false)
   const { t, locale } = useTranslation()
+  const { addToCart } = useCart()
+  const { isFavorite, toggleFavorite } = useFavorites()
+  const swatchRow = useSwatchRow(product.variants?.length || 0)
+
+  useEffect(() => {
+    if (!isAdded) return
+    const timeout = setTimeout(() => setIsAdded(false), 2000)
+    return () => clearTimeout(timeout)
+  }, [isAdded])
+
+  const variants = product.variants || []
+  const selected = variants[selectedVariant] || variants[0]
+  if (!selected) return null
+
   const productName = getLocalizedField(product, 'display_name', locale)
+  const colorName = (variant) => getLocalizedField(variant, 'color_display_name', locale) || variant.color
+  const productPath = `/products/${CATEGORIES_URLS[product.category] || 'wigs'}/${product.id}`
+  const favorite = isFavorite(product.id)
+  const tag = HAIR_TYPE_TAG[product.type]
+  const isAvailable = selected.availability !== false
 
-  const scrollLeft = () => {
-    variantsRef.current?.scrollBy({ left: -85, behavior: 'smooth' })
+  const handleBuy = () => {
+    addToCart({
+      product_id: product.id,
+      variantId: selected.id,
+      name: product.display_name,
+      name_ru: product.display_name_ru,
+      price: selected.price,
+      image: selected.images[0],
+      article: product.article,
+      quantity: 1,
+      color: selected.color,
+      category: product.category
+    })
+    setIsAdded(true)
   }
-
-  const scrollRight = () => {
-    variantsRef.current?.scrollBy({ left: 85, behavior: 'smooth' })
-  }
-
-  const handleVariantClick = (e, variantIndex) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setSelectedVariant(variantIndex)
-  }
-
-  const selected = product.variants[selectedVariant]
-
-  const categorySlug = CATEGORIES_URLS[product.category] || 'wigs'
 
   return (
-    <div className={styles['product-card']}>
-      <div className={styles['product-image-container']}>
-        <Link 
-        href={`/products/${categorySlug}/${product.id}`} 
-        className={styles['product-card-link']}
-        >
-          <div className={styles['main-image-wrapper']}>
-            <img
-              src={getImageUrlByKey(product.variants[selectedVariant].images[0], { width: 400, height: 600, quality: 100 })}
+    <article className={`${styles.card} ${className}`}>
+      <div className={styles.media}>
+        <Link href={productPath} className={styles['image-link']} tabIndex={-1} aria-hidden="true">
+          <img
+            src={getImageUrlByKey(selected.images[0], { width: 400, height: 534, quality: 90 })}
             srcSet={`
-              ${getImageUrlByKey(product.variants[selectedVariant].images[0], { width: 320, height: 480, quality: 100 })} 320w,
-              ${getImageUrlByKey(product.variants[selectedVariant].images[0], { width: 600, height: 900, quality: 100 })} 600w
+              ${getImageUrlByKey(selected.images[0], { width: 320, height: 427, quality: 90 })} 320w,
+              ${getImageUrlByKey(selected.images[0], { width: 600, height: 800, quality: 90 })} 600w
             `}
-            sizes="(max-width: 600px) 160px, 300px"
+            sizes="(max-width: 640px) 230px, (max-width: 1024px) 50vw, 400px"
             width={400}
-            height={600}
-            alt={productName}
+            height={534}
+            alt=""
             loading="lazy"
             decoding="async"
-            className={styles['product-main-image']}
-            />
-            <div className={styles['product-material']}>
-              {t(`hairTypes.${product.type}`)}
-            </div>
-          </div>
+            className={styles.image}
+          />
         </Link>
 
-        {product.variants.length > 1 && (
-          <div className={styles['product-variants-wrapper']}>
+        {tag && (
+          <span className={`ds-tag ds-tag--${tag} ${styles.tag}`}>{t(`hairTypes.${product.type}`)}</span>
+        )}
+
+        {FEATURES.FAVORITES && (
+          <button
+            type="button"
+            className={`${styles.favorite} ${favorite ? styles['favorite-active'] : ''}`}
+            onClick={() => toggleFavorite(product.id)}
+            aria-pressed={favorite}
+            aria-label={favorite ? t('favorites.remove') : t('favorites.add')}
+            title={favorite ? t('favorites.remove') : t('favorites.add')}
+          >
+            <UiIcon name="heart" size={18} filled={favorite} />
+          </button>
+        )}
+      </div>
+
+      <div className={styles.body}>
+        {/* every slot has a fixed height, so all cards in a grid are the same size */}
+        <div className={styles.info}>
+          <div
+            className={`${styles['swatches-wrap']} ${swatchRow.edges.start ? styles['fade-start'] : ''} ${swatchRow.edges.end ? styles['fade-end'] : ''}`}
+          >
             <div
-              className={`${styles['product-variants']} ${product.variants.length < 4 ? styles.centered : ''}`}
-              ref={variantsRef}
+              ref={swatchRow.ref}
+              className={styles.swatches}
+              style={{ gap: `${swatchRow.gap}px` }}
+              role="group"
+              aria-label={t('products.colors')}
             >
-              {product.variants.map((variant, index) => (
+              {variants.map((variant, index) => (
                 <button
-                  key={index}
-                  className={`${styles['variant-thumbnail']} ${selectedVariant === index ? styles.active : ''}`}
-                  onClick={(e) => handleVariantClick(e, index)}
-                  tabIndex="-1"
-                  aria-label={t('products.variant', { index: index + 1 })}
+                  key={variant.id}
+                  type="button"
+                  className={`${styles.swatch} ${index === selectedVariant ? styles['swatch-active'] : ''}`}
+                  onClick={() => setSelectedVariant(index)}
+                  aria-pressed={index === selectedVariant}
+                  aria-label={colorName(variant)}
+                  title={colorName(variant)}
                 >
-                 <img
-                    src={getImageUrlByKey(variant.images[0], { width: 60, height: 60, quality: 100 })}
-                    alt={`${productName} variant ${index + 1}`}
-                    title={`${variant.color}`}
+                  <img
+                    src={getImageUrlByKey(variant.images[0], { width: 80, height: 80, quality: 80 })}
+                    alt=""
+                    width={40}
+                    height={40}
                     loading="lazy"
                   />
                 </button>
               ))}
             </div>
-
-            {product.variants.length > 4 && (
-              <div className={styles['variants-select-btn']}>
-                <div onClick={scrollLeft} className={styles['btn-prev']}>
-                  <Icon name="arrow_left" />
-                </div>
-                <div onClick={scrollRight} className={styles['btn-next']}>
-                  <Icon name="arrow_right" />
-                </div>
-              </div>
-            )}
           </div>
-        )}
+
+          <h3 className={styles.title} title={productName}>
+            <Link href={productPath}>{productName}</Link>
+          </h3>
+          <p className={styles.color}>{colorName(selected)}</p>
+          <div className={styles['rating-slot']}>
+            <Rating product_id={product.id} />
+          </div>
+        </div>
+
+        <div className={styles.footer}>
+          <div className={styles.price}>
+            <span className={styles['price-label']}>{t('products.price')}</span>
+            <span className={styles['price-value']}>
+              {formatPrice(selected.price)} {t('currency')}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`btn btn-primary btn-sm ${styles.buy}`}
+            onClick={handleBuy}
+            disabled={!isAvailable}
+            aria-live="polite"
+          >
+            <UiIcon name="bag" size={18} />
+            {!isAvailable ? t('product.outOfStock') : isAdded ? t('products.added') : t('products.buy')}
+          </button>
+        </div>
       </div>
-
-      <div className={styles['product-card-content']}>
-       <Rating product_id={product.id} />
-       <Link 
-        href={`/products/${categorySlug}/${product.id}`} 
-        className={styles['product-card-link']}
-        >
-          <h3>{productName}</h3>
-        </Link>
-
-        {/* <div className={styles.promo}>
-          <p className={styles['old-price']}>{selected.price} грн</p>
-          <p className={styles.discount}>
-            {Math.round(((selected.promo_price - selected.price) / selected.price) * 100)}%
-          </p>
-        </div> */}
-
-        <p className={styles['product-price']}>{selected.price} {t('currency')}</p>
-      </div>
-    </div>
+    </article>
   )
 }

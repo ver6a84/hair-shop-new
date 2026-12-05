@@ -12,7 +12,9 @@ export const getProducts = async ({
   maxPrice,
   page = 1,
   sortOrder = null,
-  ids = null
+  ids = null,
+  q = null,
+  limit = null
 }) => {
   const queryParams = new URLSearchParams();
   if (category) queryParams.append('category', category);
@@ -23,6 +25,9 @@ export const getProducts = async ({
   if (page) queryParams.append('page', page);
   if (sortOrder) queryParams.append('sortOrder', sortOrder);
   if (ids) queryParams.append('ids', ids);
+  // TODO(redesign): `q` works once the worker change is deployed — see REDESIGN_TODO.md
+  if (q) queryParams.append('q', q);
+  if (limit) queryParams.append('limit', limit);
   const response = await fetch(`${baseUrlV2}/products?${queryParams.toString()}`, {
     method: 'GET',
     headers: {

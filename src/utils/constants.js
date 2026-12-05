@@ -23,7 +23,9 @@ export const API_BASE_URL = process.env.NODE_ENV === 'production'
 export const PRODUCT_CATEGORIES = {
   WIGS: 1,
   TAILS: 2,
-  TOPPERS: 3
+  TOPPERS: 3,
+  // TODO(redesign): the category has no products in the database yet — see REDESIGN_TODO.md
+  ACCESSORIES: 4
 };
 export const COLOR_CATEGORIES = {
   LIGHT: 1,
@@ -44,14 +46,50 @@ const HAIR_TYPES = {
 export const CATEGORIES_URLS = {
   [PRODUCT_CATEGORIES.WIGS]: 'wigs',
   [PRODUCT_CATEGORIES.TAILS]: 'tails',
-  [PRODUCT_CATEGORIES.TOPPERS]: 'toppers'
+  [PRODUCT_CATEGORIES.TOPPERS]: 'toppers',
+  [PRODUCT_CATEGORIES.ACCESSORIES]: 'accessories'
 };
 
 export const CATEGORY_ID_BY_URL = {
   [CATEGORIES_URLS[PRODUCT_CATEGORIES.WIGS]]: PRODUCT_CATEGORIES.WIGS,
   [CATEGORIES_URLS[PRODUCT_CATEGORIES.TAILS]]: PRODUCT_CATEGORIES.TAILS,
-  [CATEGORIES_URLS[PRODUCT_CATEGORIES.TOPPERS]]: PRODUCT_CATEGORIES.TOPPERS
+  [CATEGORIES_URLS[PRODUCT_CATEGORIES.TOPPERS]]: PRODUCT_CATEGORIES.TOPPERS,
+  [CATEGORIES_URLS[PRODUCT_CATEGORIES.ACCESSORIES]]: PRODUCT_CATEGORIES.ACCESSORIES
 };
+
+// category card pictures in /public; null shows a drawn placeholder until a photo is added
+export const CATEGORY_IMAGES = {
+  [PRODUCT_CATEGORIES.WIGS]: '/wigs_desktop.webp',
+  [PRODUCT_CATEGORIES.TAILS]: '/tails_desktop.webp',
+  [PRODUCT_CATEGORIES.TOPPERS]: '/toppers_desktop.webp',
+  [PRODUCT_CATEGORIES.ACCESSORIES]: null
+};
+
+// one place for every contact the layout shows
+export const CONTACTS = {
+  phones: [
+    { href: 'tel:+380932054774', label: '+380 93 205-47-74' },
+    { href: 'tel:+380634367991', label: '+380 63 436-79-91' }
+  ],
+  email: 'perukitut@gmail.com',
+  telegram: 'https://t.me/perukytut',
+  viber: 'viber://chat?number=%2B380932054774',
+  instagram: 'https://www.instagram.com/perukytut',
+  facebook: 'https://www.facebook.com/profile.php?id=61582294457333',
+  mapsPlace: 'https://www.google.com/maps/place/%D0%9F%D0%B5%D1%80%D1%83%D0%BA%D0%B8+%D0%B2+%D0%92%D1%96%D0%BD%D0%BD%D0%B8%D1%86%D1%96/@49.2387066,28.4998818,17z',
+  // the final embed url: the short maps.google.com link redirects through a response that forbids framing
+  mapsEmbed: 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s49.2387066,28.4998818!6i17!3m1!1suk!5m1!1suk'
+}
+
+// switches for parts of the redesign that need more than the frontend to work — see REDESIGN_TODO.md
+export const FEATURES = {
+  // needs the `q` filter of GET /v2/products deployed in hair-shop-worker
+  SEARCH: true,
+  // stored in the browser only, works as is
+  FAVORITES: true,
+  // customer accounts do not exist yet: the icon is shown but does nothing
+  PROFILE: true
+}
 
 // Routes
 export const ROUTES = {
@@ -66,6 +104,8 @@ export const ROUTES = {
   CARE: '/care',
   COLORS: '/colors',
   HOW_TO_CHOOSE: '/yak-obraty-peruku',
+  FAVORITES: '/favorites',
+  SEARCH: '/search',
   PRIVACY: '/privacy',
   OFERTA: '/oferta'
 }

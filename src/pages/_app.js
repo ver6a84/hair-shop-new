@@ -2,12 +2,27 @@ import ClientLayout from '@/components/ClientLayout'
 import '@/styles/index.css'
 import '@/styles/variables.css'
 import '@/styles/reset.css'
+import '@/styles/design-system.css'
 import Head from 'next/head'
+import { Playfair_Display, Manrope } from 'next/font/google'
 import Script from 'next/script'
 import { useEffect, useState } from 'react'
 import PromoModal from '@/components/PromoModal'
 import { LOCALES } from '@/utils/constants'
 import { useTranslation } from '@/hooks/useTranslation'
+
+// both families ship cyrillic glyphs (the Stitch body font, Plus Jakarta Sans, does not)
+const playfair = Playfair_Display({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+})
+const manrope = Manrope({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+})
 
 export default function MyApp({ Component, pageProps }) {
   const { t, locale } = useTranslation()
@@ -26,6 +41,12 @@ export default function MyApp({ Component, pageProps }) {
 
   return (
     <ClientLayout>
+      <style jsx global>{`
+        :root {
+          --font-serif: ${playfair.style.fontFamily};
+          --font-sans: ${manrope.style.fontFamily};
+        }
+      `}</style>
       {/* defaults; pages override them by rendering tags with the same `key` */}
       <Head>
         <title>{t('meta.defaultTitle')}</title>
