@@ -50,6 +50,9 @@ const PATHS = {
   close: <path d="M6 6l12 12M18 6 6 18" />,
   arrowRight: <path d="M5 12h14m-5-5 5 5-5 5" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  star: <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z" />,
+  minus: <path d="M6 12h12" />,
+  plus: <path d="M12 6v12M6 12h12" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   chevronLeft: <path d="m15 6-6 6 6 6" />,
   sliders: (

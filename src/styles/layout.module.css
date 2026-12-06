@@ -2,8 +2,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  /* room for the bottom tab bar on phones */
-  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+  /* room for the bottom tab bar on phones, plus the product page's buy bar when it is shown */
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--buy-bar-space, 0px));
 }
 
 @media (min-width: 768px) {

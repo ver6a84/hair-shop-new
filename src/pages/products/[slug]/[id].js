@@ -1,89 +1,119 @@
 import Head from 'next/head'
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import CanonicalLink from '@/components/CanonicalLink'
-import { getProduct } from '@/api'
-import { useState, useRef } from 'react'
-import { useTranslation } from '@/hooks/useTranslation'
-import { getImageUrlByKey } from '@/api/images'
-import { useCart } from '@/context/CartContext'
-import Icon from '@/components/icon'
 import Breadcrumb from '@/components/BreadCrumb'
-import Slider from 'react-slick'
-import Reviews from '@/components/Reviews'
-import Rating from '@/components/Rating'
+import ProductCard from '@/components/ProductCard'
 import WigTryOn from '@/components/WigTryOn'
-import {
-  HAIR_LENGTHS,
-  CATEGORIES_URLS,
-  PRODUCT_CATEGORIES
-} from '@/utils/constants'
+import Icon from '@/components/icon'
+import UiIcon from '@/components/ui/UiIcon'
+import ProductGallery from '@/components/product/ProductGallery'
+import ProductReviews from '@/components/product/ProductReviews'
+import Stars from '@/components/product/Stars'
+import { getProduct, getProducts } from '@/api'
+import { getImageUrlByKey } from '@/api/images'
+import { useCart, useFavorites } from '@/context'
+import { useTranslation } from '@/hooks/useTranslation'
+import useProductReviews from '@/hooks/useProductReviews'
+import { CATEGORIES_URLS, CONTACTS, HAIR_LENGTHS, PRODUCT_CATEGORIES, ROUTES } from '@/utils/constants'
+import { formatPrice } from '@/utils/format'
 import { getLocalizedField, getLocalizedUrl, hasRuTranslation } from '@/utils/i18n'
-import styles from '@/styles/pages.module.css'
-import '@/components/ProductCardSkeleton.module.css'
-import 'slick-carousel/slick/slick.css'
-import 'slick-carousel/slick/slick-theme.css'
+import styles from '@/components/product/Product.module.css'
+
+const lengthKeyOf = (length) =>
+  Object.keys(HAIR_LENGTHS).find((key) => length >= HAIR_LENGTHS[key][0] && length <= HAIR_LENGTHS[key][1]) || null
 
 export async function getServerSideProps(context) {
   const { id } = context.params
   const product = await getProduct(id)
- 
 
   if (!product) {
     return { notFound: true }
   }
 
   // merchant feed links point at a specific colour: /products/wigs/<id>?variant=<variantId>
-  const variantIndex = product.variants.findIndex(v => v.id === context.query.variant)
+  const variantIndex = product.variants.findIndex((v) => v.id === context.query.variant)
+
+  // similar: same category and length group; a failure here must not break the page
+  let similar = []
+  try {
+    const { items } = await getProducts({
+      category: product.category,
+      length: lengthKeyOf(product.length) || undefined,
+      page: 1,
+      limit: 5,
+    })
+    similar = (items || []).filter((item) => item.id !== product.id).slice(0, 4)
+  } catch (error) {
+    console.error('Failed to load similar products:', error)
+  }
 
   return {
-    props: { product, initialVariant: Math.max(variantIndex, 0) }
+    props: { product, initialVariant: Math.max(variantIndex, 0), similar },
   }
 }
 
-export default function ProductPage({ product, initialVariant = 0 }) {
-  const [quantity, setQuantity] = useState(1)
-  const [selectedVariant, setSelectedVariant] = useState(initialVariant)
-  const [addToCartStatus, setAddToCartStatus] = useState(null)
-  const [showTryOn, setShowTryOn] = useState(false)
-  const variantsRef = useRef(null)
-  const sliderRef = useRef(null)
-  const { addToCart } = useCart()
+export default function ProductPage({ product, initialVariant = 0, similar = [] }) {
   const { t, locale } = useTranslation()
+  const { addToCart } = useCart()
+  const { isFavorite, toggleFavorite } = useFavorites()
+  const reviews = useProductReviews(product.id)
+
+  const [selectedVariant, setSelectedVariant] = useState(initialVariant)
+  const [quantity, setQuantity] = useState(1)
+  const [status, setStatus] = useState(null)
+  const [showTryOn, setShowTryOn] = useState(false)
+  const [showStickyBar, setShowStickyBar] = useState(false)
+  const buyRef = useRef(null)
+  const statusTimer = useRef(null)
+
   const productName = getLocalizedField(product, 'display_name', locale)
   const productDescription = getLocalizedField(product, 'description', locale)
-
-  const scrollLeft = () => {
-    variantsRef.current?.scrollBy({ left: -89, behavior: 'smooth' })
-  }
-
-  const scrollRight = () => {
-    variantsRef.current?.scrollBy({ left: 89, behavior: 'smooth' })
-  }
-
-  const getHairLengthKey = (length) => {
-    if (length >= HAIR_LENGTHS.SHORT[0] && length <= HAIR_LENGTHS.SHORT[1]) return 'SHORT'
-    if (length >= HAIR_LENGTHS.MEDIUM[0] && length <= HAIR_LENGTHS.MEDIUM[1]) return 'MEDIUM'
-    if (length >= HAIR_LENGTHS.LONG[0] && length <= HAIR_LENGTHS.LONG[1]) return 'LONG'
-    return null
-  }
-
   const currentVariant = product.variants[selectedVariant]
+  const available = Boolean(currentVariant.availability)
+  const favorite = isFavorite(product.id)
+  const isWig = product.category === PRODUCT_CATEGORIES.WIGS
+  const lengthKey = lengthKeyOf(product.length)
+  const availableColors = product.variants.filter((v) => v.availability).length
+
+  const colorName = (variant) => getLocalizedField(variant, 'color_display_name', locale) || variant.color
   // colour name as in the merchant feed, with the supplier code the shop works with
   const colorLabel = (variant) => {
     const name = getLocalizedField(variant, 'color_display_name', locale)
     return name ? `${name} (${variant.color})` : variant.color
   }
-  const hairLengthKey = getHairLengthKey(product.length)
-  const hairLengthLabel =
-  product.length >= 21
-    ? t('product.lengthCm', { length: product.length })
-    : hairLengthKey
-    ? t(`hairLengths.${hairLengthKey}`)
-    : t('hairLengths.unknown');
+
+  const lengthLabel = product.length
+    ? lengthKey
+      ? t('productPage.lengthValue', { cm: product.length, label: t(`hairLengths.${lengthKey}`) })
+      : t('product.lengthCm', { length: product.length })
+    : t('hairLengths.unknown')
+
+  // the bar at the bottom of a phone screen appears once the main buy button is scrolled past
+  useEffect(() => {
+    const target = buyRef.current
+    if (!target || typeof IntersectionObserver === 'undefined') return undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    })
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => () => clearTimeout(statusTimer.current), [])
+
+  // keep the end of the page (footer) from hiding under the buy bar
+  useEffect(() => {
+    const root = document.documentElement
+    if (showStickyBar) root.style.setProperty('--buy-bar-space', '72px')
+    else root.style.removeProperty('--buy-bar-space')
+    return () => root.style.removeProperty('--buy-bar-space')
+  }, [showStickyBar])
 
   const handleAddToCart = () => {
+    clearTimeout(statusTimer.current)
     try {
-      setAddToCartStatus(null)
-      const productData = {
+      addToCart({
         product_id: product.id,
         variantId: currentVariant.id,
         name: product.display_name,
@@ -93,20 +123,23 @@ export default function ProductPage({ product, initialVariant = 0 }) {
         article: product.article,
         quantity,
         color: currentVariant.color,
-        category: product.category
-      }
-      addToCart(productData)
-      setAddToCartStatus('success')
-      setTimeout(() => setAddToCartStatus(null), 3000)
+        category: product.category,
+      })
+      setStatus('success')
+      statusTimer.current = setTimeout(() => setStatus(null), 6000)
     } catch (error) {
-      setAddToCartStatus('error')
       console.error('Failed to add to cart:', error)
-      setTimeout(() => setAddToCartStatus(null), 5000)
+      setStatus('error')
+      statusTimer.current = setTimeout(() => setStatus(null), 6000)
     }
   }
 
-  const categorySlug = CATEGORIES_URLS[product.category] || 'wigs'
+  const selectVariant = (index) => {
+    setSelectedVariant(index)
+    setStatus(null)
+  }
 
+  const categorySlug = CATEGORIES_URLS[product.category] || 'wigs'
   const productPath = `/products/${categorySlug}/${product.id}`
   const pageTitle = t('meta.productTitle', { name: productName })
   const metaDescription = (() => {
@@ -114,27 +147,38 @@ export default function ProductPage({ product, initialVariant = 0 }) {
     const suffix = t('meta.productDescriptionSuffix', { price: currentVariant.price })
     if (!clean) return t('meta.productDescriptionFallback', { name: productName, suffix })
     const maxLength = 155 - suffix.length - 1
-    const truncated = clean.length > maxLength
-      ? `${clean.slice(0, maxLength).trim()}…`
-      : clean
+    const truncated = clean.length > maxLength ? `${clean.slice(0, maxLength).trim()}…` : clean
     return `${truncated} ${suffix}`
   })()
 
   const schemaProduct = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": productName,
-    "image": getImageUrlByKey(currentVariant.images?.[0], { width: 600, height: 900 }),
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "UAH",
-      "price": String(currentVariant.price),
-      "availability": currentVariant.availability
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      "url": getLocalizedUrl(productPath, locale)
-    }
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: productName,
+    sku: product.article,
+    image: getImageUrlByKey(currentVariant.images?.[0], { width: 600, height: 900 }),
+    ...(productDescription ? { description: productDescription.replace(/\s+/g, ' ').trim() } : {}),
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'UAH',
+      price: String(currentVariant.price),
+      availability: available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: getLocalizedUrl(productPath, locale),
+    },
   }
+
+  const price = `${formatPrice(currentVariant.price)} ${t('currency')}`
+  const buyLabel = available ? t('productPage.addToCart') : t('productPage.outOfStock')
+
+  const specs = [
+    [t('productPage.specs.article'), product.article],
+    [t('productPage.specs.category'), t(`categories.${product.category}`)],
+    [t('productPage.specs.type'), t(`hairTypes.${product.type}`)],
+    [t('productPage.specs.length'), lengthLabel],
+    [t('productPage.specs.color'), colorLabel(currentVariant)],
+    product.variants.length > 1 && [t('productPage.specs.colors'), t('productPage.colorsCount', { count: availableColors })],
+    [t('productPage.specs.availability'), available ? t('productPage.inStock') : t('productPage.outOfStock')],
+  ].filter(Boolean)
 
   return (
     <>
@@ -144,166 +188,238 @@ export default function ProductPage({ product, initialVariant = 0 }) {
         <meta property="og:title" key="og:title" content={pageTitle} />
         <meta property="og:description" key="og:description" content={metaDescription} />
         <meta property="og:type" key="og:type" content="product" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaProduct) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaProduct) }} />
       </Head>
       <CanonicalLink path={productPath} ruTranslated={hasRuTranslation(product)} />
 
-      <div className={`${styles['product-detail']} container`}>
-        <div className={styles['product-content']}>
-          <div className={styles['product-images']}>
-            <div className={styles['main-image']}>
-              <Slider
-                key={selectedVariant}
-                dots
-                infinite
-                speed={500}
-                slidesToShow={1}
-                slidesToScroll={1}
-                arrows
-                fade
-              >
-                {currentVariant.images.map((imgKey, index) => (
-                  <div key={`slide-${index}`}>
-                    <img
-                      src={getImageUrlByKey(imgKey, { width: 600, height: 900, quality: 100 })}
-                      srcSet={`
-                        ${getImageUrlByKey(imgKey, { width: 320, height: 480, quality: 100 })} 320w,
-                        ${getImageUrlByKey(imgKey, { width: 600, height: 900, quality: 100 })} 600w
-                      `}
-                      sizes="(max-width: 600px) 160px, 300px"
-                      width={600}
-                      height={900}
-                      alt={productName}
-                      style={{ width: "100%", height: "auto",aspectRatio: "3/4", maxWidth: "500px", borderRadius: "16px" }}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                ))}
-              </Slider>
+      <div className={`${styles.page} ds-container`}>
+        <Breadcrumb categoryId={product.category} productName={productName} />
+
+        <div className={styles.layout}>
+          <div className={styles['gallery-col']}>
+            <ProductGallery
+              key={currentVariant.id}
+              images={currentVariant.images}
+              alt={`${productName} — ${colorName(currentVariant)}`}
+              overlay={
+                <>
+                  <span className={`ds-tag ${product.type === 1 ? 'ds-tag--natural' : 'ds-tag--synthetic'} ${styles['gallery-tag']}`}>
+                    {t(`hairTypes.${product.type}`)}
+                  </span>
+                  <button
+                    type="button"
+                    className={`${styles['gallery-favorite']} ${favorite ? styles['favorite-active'] : ''}`}
+                    onClick={() => toggleFavorite(product.id)}
+                    aria-pressed={favorite}
+                    aria-label={favorite ? t('favorites.remove') : t('favorites.add')}
+                    title={favorite ? t('favorites.remove') : t('favorites.add')}
+                  >
+                    <UiIcon name="heart" size={20} filled={favorite} />
+                  </button>
+                </>
+              }
+            />
+          </div>
+
+          <div className={styles.info}>
+            <div className={styles.meta}>
+              <span className={styles.article}>{t('productPage.article', { article: product.article })}</span>
+              <span className={`${styles.stock} ${available ? '' : styles['stock-out']}`}>
+                <span className={styles['stock-dot']} aria-hidden="true" />
+                {available ? t('productPage.inStock') : t('productPage.outOfStock')}
+              </span>
             </div>
 
-            {product.variants.length > 1 && (
-              <div className={styles['variant-selector-wrapper']}>
-                <div
-                  className={`${styles['variant-thumbnails-product']} ${product.variants.length < 5 ? styles['centered'] : ''}`}
-                  ref={variantsRef}
-                >
-                  {product.variants.map((variant, index) => (
-                    <button
-                      key={`thumb-${variant.id}`}
-                      className={`${styles['variant-thumbnail-product']} ${selectedVariant === index ? styles['active'] : ''} ${!variant.availability ? styles['unavailable'] : ''}`}
-                      onClick={() => setSelectedVariant(index)}
-                      disabled={!variant.availability}
-                      title={colorLabel(variant)}
-                    >
-                      <img
-                        src={getImageUrlByKey(variant.images[0], { width: 80, height: 80, quality: 100 })}
-                        alt={`${productName} - ${colorLabel(variant)}`}
-                        loading="lazy"
-                      />
-                    </button>
-                  ))}
-                </div>
+            <h1 className={styles.title}>{productName}</h1>
 
-                {product.variants.length > 5 && (
-                  <div className={styles['variants-select-btn']}>
-                    <div onClick={scrollLeft} className={styles['btn-prev']}>
-                      <Icon name="arrow_left" />
-                    </div>
-                    <div onClick={scrollRight} className={styles['btn-prev']}>
-                      <Icon name="arrow_right" />
-                    </div>
-                  </div>
-                )}
+            {reviews.count > 0 && (
+              <a href="#reviews" className={styles['rating-link']}>
+                <Stars value={reviews.average} size={16} label={t('productPage.rating', { value: reviews.average.toFixed(1) })} />
+                <span>{reviews.average.toFixed(1)}</span>
+                <span className={styles['rating-count']}>{t('reviews.count', { count: reviews.count })}</span>
+              </a>
+            )}
+
+            <p className={styles.price}>{price}</p>
+
+            {product.variants.length > 0 && (
+              <div className={styles.option}>
+                <p className={styles['option-label']}>
+                  {t('productPage.color')}: <strong>{colorLabel(currentVariant)}</strong>
+                </p>
+                <div className={styles.colors} role="radiogroup" aria-label={t('productPage.color')}>
+                  {product.variants.map((variant, index) => {
+                    const active = index === selectedVariant
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`${styles.color} ${active ? styles['color-active'] : ''} ${variant.availability ? '' : styles['color-out']}`}
+                        onClick={() => selectVariant(index)}
+                        disabled={!variant.availability}
+                        title={variant.availability ? colorLabel(variant) : t('productPage.colorOut', { color: colorLabel(variant) })}
+                        aria-label={variant.availability ? colorLabel(variant) : t('productPage.colorOut', { color: colorLabel(variant) })}
+                      >
+                        <img src={getImageUrlByKey(variant.images[0], { width: 112, height: 112, quality: 90 })} alt="" width={56} height={56} loading="lazy" />
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             )}
-          </div>
 
-          <div className={styles['product-info']}>
-            <div className={styles['characteristic']}>
-              <Breadcrumb categoryId={product.category} productName={productName} />
-              <h1>{productName}</h1>
-              <p className={styles['article']}>{t('product.article', { article: product.article })}</p>
-              <a href="#reviews"><Rating product_id={product.id} /></a>
+            <ul className={styles.facts}>
+              <li><span>{t('productPage.specs.type')}</span>{t(`hairTypes.${product.type}`)}</li>
+              <li><span>{t('productPage.specs.length')}</span>{lengthLabel}</li>
+            </ul>
 
-              {/* <div className={styles['promo']}>
-                <p className={styles['old-price']}>{currentVariant.price} грн</p>
-                <p className={styles['discount']}>
-                  {Math.round(((currentVariant.promo_price - currentVariant.price) / currentVariant.price) * 100)}%
-                </p>
-              </div> */}
-              <p className={styles['price']}>{currentVariant.price} {t('currency')}</p>
-
-              <div className={styles['product-specs']}>
-                <p><strong>{t('product.hairType')}</strong> {t(`hairTypes.${product.type}`)}</p>
-                <p><strong>{t('product.length')}</strong> {hairLengthLabel}</p>
-                <p><strong>{t('product.color')}</strong> {colorLabel(currentVariant)}</p>
-                <p><strong>{t('product.availability')}</strong> {currentVariant.availability ? t('product.inStock') : t('product.outOfStock')}</p>
+            <div className={styles.buy} ref={buyRef}>
+              <div className={styles.quantity} role="group" aria-label={t('productPage.quantity')}>
+                <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label={t('productPage.decrease')}>
+                  <UiIcon name="minus" size={18} />
+                </button>
+                <span aria-live="polite">{quantity}</span>
+                <button type="button" onClick={() => setQuantity((q) => Math.min(99, q + 1))} aria-label={t('productPage.increase')}>
+                  <UiIcon name="plus" size={18} />
+                </button>
               </div>
-              <p className={styles['description']}>{productDescription}</p>
+              <button type="button" className={`btn btn-primary ${styles['buy-button']}`} onClick={handleAddToCart} disabled={!available}>
+                <UiIcon name="bag" size={20} />
+                {buyLabel}
+              </button>
             </div>
 
-            <div className={styles['cart-options']}>
-              <div className={styles['quantity-selector']}>
-                <label>{t('product.quantity')}</label>
-                <div className={styles['quantity-controls']}>
-                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))}>
-                    <Icon name="minus" size={12} />
-                  </button>
-                  <span>{quantity}</span>
-                  <button
-              onClick={() => setQuantity(quantity + 1)}>
-              <Icon name="plus" size={12} />
-            </button>
+            <div className={styles.status} role="status">
+              {status === 'success' && (
+                <p className={styles['status-ok']}>
+                  <UiIcon name="check" size={18} />
+                  {t('productPage.added')}
+                  <Link href={ROUTES.CART}>{t('productPage.goToCart')}</Link>
+                </p>
+              )}
+              {status === 'error' && <p className={styles['status-error']}>{t('productPage.addError')}</p>}
+            </div>
+
+            {isWig && (
+              <button type="button" className={styles['try-on']} onClick={() => setShowTryOn(true)}>
+                <span className="ds-icon-bubble"><UiIcon name="camera" size={20} /></span>
+                <span>
+                  <strong>{t('productPage.tryOn')}</strong>
+                  <span>{t('productPage.tryOnNote')}</span>
+                </span>
+                <UiIcon name="chevronRight" size={20} className={styles['try-on-arrow']} />
+              </button>
+            )}
+
+            <div className={styles.help}>
+              <p className="t-headline-sm">{t('catalog.helpTitle')}</p>
+              <p className="t-body-sm t-secondary">{t('catalog.helpText')}</p>
+              <div className={styles['help-links']}>
+                <a href={CONTACTS.telegram} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-sm">
+                  <Icon name="telegram" size={18} alt="" />
+                  Telegram
+                </a>
+                <a href={CONTACTS.viber} className="btn btn-light btn-sm">
+                  <Icon name="viber" size={18} alt="" />
+                  Viber
+                </a>
+              </div>
+              <a href={CONTACTS.mapsPlace} target="_blank" rel="noopener noreferrer" className={styles['store-link']}>
+                <UiIcon name="store" size={20} />
+                <span>
+                  <strong>{t('productPage.store')}</strong>
+                  <span>{t('header.address')} · {t('header.schedule')}</span>
+                </span>
+              </a>
+            </div>
+
+            <ul className={styles.benefits}>
+              <li>
+                <UiIcon name="truck" size={20} />
+                <div>
+                  <p className={styles['benefit-title']}>{t('home.benefits.delivery.title')}</p>
+                  <p>{t('home.benefits.delivery.text')}</p>
+                </div>
+              </li>
+              <li>
+                <UiIcon name="wallet" size={20} />
+                <div>
+                  <p className={styles['benefit-title']}>{t('home.benefits.payment.title')}</p>
+                  <p>{t('home.benefits.payment.text')}</p>
+                </div>
+              </li>
+              <li>
+                <UiIcon name="refresh" size={20} />
+                <div>
+                  <p className={styles['benefit-title']}>
+                    <Link href={ROUTES.RETURN}>{t('home.benefits.return.title')}</Link>
+                  </p>
+                  <p>{t('home.benefits.return.text')}</p>
+                </div>
+              </li>
+            </ul>
           </div>
         </div>
-        <div className={styles['product-actions']}>
-        <button
-          className={styles['add-to-cart-btn']}
-          onClick={handleAddToCart}
-          disabled={!currentVariant.availability}
-        >
-          {currentVariant.availability ? t('product.addToCart') : t('product.outOfStock')}
-        </button>
-        {product.category === PRODUCT_CATEGORIES.WIGS && (
-          <button
-            className={styles['try-on-btn']}
-            onClick={() => setShowTryOn(true)}
-          >
-            {t('tryOn.open')}
-          </button>
-        )}
-        </div>
+
+        <section className={styles.details} aria-labelledby="details-title">
+          <h2 id="details-title" className="t-headline-lg">{t('productPage.details')}</h2>
+          <div className={styles['details-grid']}>
+            {productDescription && <p className={styles.description}>{productDescription}</p>}
+            <dl className={styles.specs}>
+              {specs.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <ProductReviews {...reviews} />
       </div>
 
-      {addToCartStatus === 'success' && (
-        <div className={styles['add-to-cart-success']}>
-          {t('product.added')}
-        </div>
+      {similar.length > 0 && (
+        <section className={`ds-section ${styles.similar}`}>
+          <div className="ds-container">
+            <div className="ds-section-head">
+              <div>
+                <span className="t-eyebrow">{t('productPage.similarEyebrow')}</span>
+                <h2 className="t-headline-lg">{t('productPage.similar')}</h2>
+              </div>
+              <Link
+                href={`/products/${categorySlug}${lengthKey ? `?length=${lengthKey}&page=1` : ''}`}
+                className={styles['view-all']}
+              >
+                {t('productPage.viewAll')}
+                <UiIcon name="arrowRight" size={18} />
+              </Link>
+            </div>
+            <div className={styles['similar-grid']}>
+              {similar.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </div>
+        </section>
       )}
-      {addToCartStatus === 'error' && (
-        <div className={styles['add-to-cart-error']}>
-          {t('product.addError')}<br /> {t('product.tryAgain')}
-        </div>
-      )}
-    </div>
-  </div>
 
-  <Reviews product_id={product.id} />
-</div>
+      <div className={`${styles['sticky-bar']} ${showStickyBar ? styles['sticky-bar-visible'] : ''}`} inert={!showStickyBar}>
+        <div>
+          <p className={styles['sticky-price']}>{price}</p>
+          <p className={styles['sticky-color']}>{colorName(currentVariant)}</p>
+        </div>
+        <button type="button" className="btn btn-primary" onClick={handleAddToCart} disabled={!available}>
+          <UiIcon name={status === 'success' ? 'check' : 'bag'} size={20} />
+          {status === 'success' ? t('productPage.added') : buyLabel}
+        </button>
+      </div>
 
       {showTryOn && (
-        <WigTryOn
-          productId={product.id}
-          variantId={currentVariant.id}
-          onClose={() => setShowTryOn(false)}
-        />
+        <WigTryOn productId={product.id} variantId={currentVariant.id} onClose={() => setShowTryOn(false)} />
       )}
-
     </>
   )
 }

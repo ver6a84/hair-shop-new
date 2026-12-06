@@ -1,6 +1,6 @@
 # Redesign: what is left before release
 
-Branches `redesign/home` (released), `redesign/catalog`. Design source: Stitch project "Wig E-Commerce Design".
+Branches `redesign/home`, `redesign/catalog` (released), `redesign/product`. Design source: Stitch project "Wig E-Commerce Design".
 Search the code for `TODO(redesign)` to find each place mentioned here.
 
 ## Done
@@ -14,6 +14,7 @@ Search the code for `TODO(redesign)` to find each place mentioned here.
 - All new texts in Ukrainian and Russian
 - Catalog (`/products/[slug]`): title and intro per category, length tabs for wigs, filters sidebar (on phones a panel that slides up), active filter chips, sorting, numbered pages, store block. 12 products per page.
 - `/products`: category cards from the home page
+- Product page: swipeable photos with thumbnails, colour picker, quantity, add to cart, online try-on, Telegram/Viber help, store, delivery/payment/return, description and specifications, reviews (new form and list), similar products, a buy bar on phones
 
 ## Needs your action
 
@@ -53,7 +54,12 @@ Not built, because products do not have this information yet:
 - [ ] Bangs (straight / side / none), shade palette, cap construction (classic, monofilament, lace front), "mixed" hair type: need new product fields in the database and the admin.
 - [ ] Number of products next to each filter option and "Популярні" / "Новинки" sorting: need API changes.
 
+### Product page parts from the design that need data first
+- [ ] Length options with their own prices, cap size, density, weight, cap construction: new product fields.
+- [ ] Old price and discount badge: variants have `promo_price`, but the cart charges `price`; showing a promo needs the cart and checkout to use it too.
+- [ ] "Разом дешевше" accessory bundle: once accessories are in the shop.
+
 ## Next pages to redesign
 
-Product page, cart & checkout, care guide — all have Stitch screens.
+Cart & checkout, care guide — both have Stitch screens.
 They still use the old styles (`variables.css`, `pages.module.css`) but already get the new header, footer, fonts and product card.
