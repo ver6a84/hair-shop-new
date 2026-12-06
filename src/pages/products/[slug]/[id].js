@@ -123,6 +123,8 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
         article: product.article,
         quantity,
         color: currentVariant.color,
+        color_display_name: currentVariant.color_display_name || null,
+        color_display_name_ru: currentVariant.color_display_name_ru || null,
         category: product.category,
       })
       setStatus('success')

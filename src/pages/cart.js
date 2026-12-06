@@ -1,121 +1,25 @@
 'use client'
 
-import { useCart } from '@/context/CartContext'
-import { getImageUrlByKey } from '@/api/images'
 import Head from 'next/head'
-import CanonicalLink from '@/components/CanonicalLink'
 import Link from 'next/link'
-import { useState, useRef } from 'react'
+import CanonicalLink from '@/components/CanonicalLink'
 import Icon from '@/components/icon'
-import styles from '@/styles/pages.module.css'
-import { SERVICE_ID, TEMPLATE_ID_ORDER, PUBLIC_KEY, CATEGORIES_URLS } from '@/utils/constants'
-import emailjs from '@emailjs/browser'
-import { useLocalStorage } from '@/hooks/useLocalStorage'
+import UiIcon from '@/components/ui/UiIcon'
+import OrderSteps from '@/components/order/OrderSteps'
+import OrderItemImage from '@/components/order/OrderItemImage'
+import { useCart } from '@/context/CartContext'
 import { useTranslation } from '@/hooks/useTranslation'
+import { CATEGORIES_URLS, CONTACTS, ROUTES } from '@/utils/constants'
+import { formatPrice } from '@/utils/format'
 import { getLocalizedField } from '@/utils/i18n'
+import styles from '@/components/order/Order.module.css'
+
+// TODO(redesign): promo codes are hidden until they are fixed — see REDESIGN_TODO.md
 export default function CartPage() {
-  const {
-    cartItems,
-    total,
-    itemCount,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-  } = useCart()
+  const { cartItems, total, itemCount, isReady, removeFromCart, updateQuantity } = useCart()
   const { t, locale } = useTranslation()
-  
-  const [showModal, setShowModal] = useState(false)
-  const contactForm = useRef()
-  const [alert, setAlert] = useState(null)
-  const [isSending, setIsSending] = useState(false)
-  const [discountedTotal, setDiscountedTotal] = useState(null)
-  const [promoMessage, setPromoMessage] = useState(null)
-  const [showMessage, setShowMessage] = useState(false);
-  const [isError, setIsError] = useState(false);
-  const [promoApplied, setPromoApplied] = useLocalStorage("promoApplied", false);
+  const money = (value) => `${formatPrice(value)} ${t('currency')}`
 
-const baseUrlV2 =	 'https://api.perukytyt.com/v2'
-  
-function clearInput(e) {
-  e.target.promo_code.value = "";
-}
-
-function resetPromo() {
-  setPromoApplied(false);
-}
-
-async function getPromoPrice(e) {
-  e.preventDefault();
-
-  if (promoApplied) {
-    setIsError(true);
-    setShowMessage(true);
-    setPromoMessage(t('cart.promoAlreadyUsed'));
-    setTimeout(() => {
-      setShowMessage(false);
-      clearInput(e);
-    }, 4000);
-    return;
-  }
-
-  const response = await fetch(`${baseUrlV2}/promos/redeem`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      code: e.target.promo_code.value,
-      cartTotal: total,
-    }),
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    setIsError(true);
-    setShowMessage(true);
-    setPromoMessage(t('cart.promoInvalid'));
-    setTimeout(() => {
-      setShowMessage(false);
-      clearInput(e);
-    }, 4000);
-    return;
-  }
-
-  setIsError(false);
-  setShowMessage(true);
-  setPromoMessage(t('cart.promoApplied'));
-  setTimeout(() => {
-    setShowMessage(false);
-    clearInput(e);
-  }, 4000);
-
-  setDiscountedTotal(data.newTotal);
-  setPromoApplied(true);
-}
-
-
-  const sendContactRequest = async (e) => {
-    e.preventDefault()
-    if (!contactForm.current || isSending) return
-
-    setIsSending(true)
-    try {
-      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID_ORDER, contactForm.current, PUBLIC_KEY)
-      setAlert({ type: 'success', message: t('cart.callRequested') })
-      contactForm.current.reset()
-      setTimeout(() => {
-        clearCart()
-        setAlert(null)
-        setShowModal(false)
-        resetPromo()
-      }, 4000)
-    } catch {
-      setAlert({ type: 'error', message: t('cart.sendError') })
-      setTimeout(() => setAlert(null), 4000)
-    } finally {
-      setIsSending(false)
-    }
-  }
-  
   return (
     <>
       <Head>
@@ -124,157 +28,132 @@ async function getPromoPrice(e) {
       </Head>
       <CanonicalLink path="/cart" />
 
-      <div className={`${styles['cart-page']} container`}>
-      <h1>{t('cart.title')}</h1>
+      <div className={`${styles.page} ds-container`}>
+        <OrderSteps current="cart" />
 
-      {cartItems.length === 0 ? (
-        <p>{t('cart.empty')}</p>
-      ) : (
-        <>
-          <div className={styles['cart-items']}>
-            {cartItems.map(item => (
-              <div key={item.id} className={styles['cart-item']}>
-                <Link href={`/products/${CATEGORIES_URLS[item.category]}/${item.product_id}`}>
-                  <img
-                    className={styles['cart-img']}
-                    src={getImageUrlByKey(item.image, { width: 100, height: 150, quality: 50 })}
-                    alt={getLocalizedField(item, 'name', locale)}
-                  />
-                </Link>
-                <div className={styles['item-info']}>
-                  <h4>{getLocalizedField(item, 'name', locale)}</h4>
-                  <h4>{t('cart.color', { color: item.color })}</h4>
-                  <h4>{t('cart.article', { article: item.article })}</h4>
-                  <p className={styles['price']}>{item.price} {t('currency')}</p>
-                </div>
+        <header className={styles.head}>
+          <h1 className={styles.title}>{t('cart.title')}</h1>
+          {itemCount > 0 && <span className={styles.count}>{t('order.itemsCount', { count: itemCount })}</span>}
+        </header>
 
-                <div className={styles['quantity-controls']}>
-                  <button onClick={() => updateQuantity(item.id, item.quantity - 1)}>
-                    <Icon name="minus" size={12} />
-                  </button>
-                  <span>{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.id, item.quantity + 1)}>
-                    <Icon name="plus" size={12} />
-                  </button>
-                </div>
-
-                <button className={styles['remove-btn']} onClick={() => removeFromCart(item.id)}>
-                  {t('cart.remove')}
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className={styles['cart-summary']}>
-            <form 
-            className={styles.promoForm}
-            onSubmit={getPromoPrice}
-            >
-               <input
-                    type="text"
-                    id="promo_code"
-                    name="promo_code"
-                    placeholder={t('cart.promoPlaceholder')}
-                    title={t('cart.promoPlaceholder')}
-                    className={styles.promoInput}
-                  />
-              <button 
-              type="submit" 
-              className={styles.promoSubmit}
-              >
-                {t('cart.promoApply')}
-              </button>    
-            </form>
-            {showMessage && <p className={`${styles.promoMessage} ${isError ? styles.error : ''}`}>{promoMessage}</p>}
-            <p>{t('cart.itemsCount', { count: itemCount })}</p>
-            <h2>{t('cart.total', { total: discountedTotal ?? total })}</h2>
-            <Link href="/checkout" className={styles['checkout-btn']}>
-              {t('cart.checkout')}
-            </Link>
-          </div>
-
-          {showModal && (
-            <div className={styles['modal-wrapper']}>
-              <div className={styles['modal-heading']}>
-                <h2>{t('cart.checkout')}</h2>
-                <Icon onClick={() => setShowModal(false)} className={styles['close-btn']} name="close" />
-              </div>
-
-              <form
-                ref={contactForm}
-                autoComplete="on"
-                className={styles['contact-form']}
-                onSubmit={sendContactRequest}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && isSending) e.preventDefault()
-                }}
-              >
-                <div className={styles['client-name']}>
-                  <label htmlFor="name">{t('cart.name')}</label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="user_name"
-                    placeholder={t('cart.namePlaceholder')}
-                    title={t('cart.nameHint')}
-                    autoComplete="name"
-                  />
-                </div>
-
-                <div className={styles['client-phone']}>
-                  <label htmlFor="phone">{t('cart.phone')}</label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="user_tel"
-                    placeholder="+380..."
-                    title={t('cart.phoneHint')}
-                    autoComplete="tel"
-                  />
-                </div>
-
-                <div className={styles['contact-options-selector']}>{t('cart.or')}</div>
-
-                <div className={styles['client-email']}>
-                  <label htmlFor="email">Email</label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="user_email"
-                    placeholder="example@gmail.com"
-                    title={t('cart.emailHint')}
-                    autoComplete="email"
-                  />
-                </div>
-
-                <p>{t('cart.managerHint')}</p>
-
-                <input
-                  type="hidden"
-                  name="cart_items"
-                  value={cartItems.map(item => `${item.name} x ${item.quantity} - ${item.article} - ${item.color}`).join(', ')}
-                />
-                <input
-                  type="hidden"
-                  name="cart_total"
-                  value={`${discountedTotal ?? total} грн`}
-                />
-
-                <button type="submit" disabled={isSending}>
-                  {t('cart.callMe')}
-                </button>
-              </form>
-
-              {alert && (
-                <div className={`${styles['client-alert']} ${styles[alert.type]}`}>
-                  {alert.message}
-                </div>
-              )}
+        {!isReady ? (
+          // the cart is read from the browser; wait for it instead of flashing "empty"
+          <div className={styles.loading} aria-hidden="true" />
+        ) : cartItems.length === 0 ? (
+          <div className={styles.empty}>
+            <span className="ds-icon-bubble"><UiIcon name="bag" size={22} /></span>
+            <h2 className="t-headline-md">{t('order.emptyTitle')}</h2>
+            <p className="t-body-md t-secondary">{t('order.emptyText')}</p>
+            <div className={styles['empty-actions']}>
+              <Link href={ROUTES.PRODUCTS} className="btn btn-primary">{t('order.toCatalog')}</Link>
+              <Link href={ROUTES.FAVORITES} className="btn btn-light">
+                <UiIcon name="heart" size={18} />
+                {t('order.toFavorites')}
+              </Link>
             </div>
-          )}
-        </>
-      )}
-    </div>
+          </div>
+        ) : (
+          <div className={styles.layout}>
+            <ul className={styles.items}>
+              {cartItems.map((item) => {
+                const name = getLocalizedField(item, 'name', locale)
+                const href = `/products/${CATEGORIES_URLS[item.category] || 'wigs'}/${item.product_id}`
+                const colorName = getLocalizedField(item, 'color_display_name', locale)
+                return (
+                  <li key={item.id} className={styles.item}>
+                    <Link href={href} className={styles['item-image']} tabIndex={-1} aria-hidden="true">
+                      <OrderItemImage image={item.image} width={96} height={128} />
+                    </Link>
+                    <div className={styles['item-body']}>
+                      <div className={styles['item-top']}>
+                        <div>
+                          <Link href={href} className={styles['item-name']}>{name}</Link>
+                          <p className={styles['item-meta']}>
+                            {t('order.color', { color: colorName ? `${colorName} (${item.color})` : item.color })}
+                          </p>
+                          <p className={styles['item-meta']}>{t('order.article', { article: item.article })}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className={styles.remove}
+                          onClick={() => removeFromCart(item.id)}
+                          aria-label={t('order.removeItem', { name })}
+                          title={t('order.remove')}
+                        >
+                          <UiIcon name="close" size={18} />
+                        </button>
+                      </div>
+                      <div className={styles['item-bottom']}>
+                        <div className={styles.quantity} role="group" aria-label={t('order.quantity')}>
+                          <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} aria-label={t('order.decrease')}>
+                            <UiIcon name="minus" size={16} />
+                          </button>
+                          <span aria-live="polite">{item.quantity}</span>
+                          <button type="button" onClick={() => updateQuantity(item.id, Math.min(99, item.quantity + 1))} aria-label={t('order.increase')}>
+                            <UiIcon name="plus" size={16} />
+                          </button>
+                        </div>
+                        <div className={styles['item-price']}>
+                          <strong>{money(item.price * item.quantity)}</strong>
+                          {item.quantity > 1 && <span>{t('order.perItem', { price: formatPrice(item.price) })}</span>}
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+
+            <aside className={styles.aside}>
+              <div className={styles.summary}>
+                <h2 className={styles['summary-title']}>{t('order.summary')}</h2>
+                <dl className={styles.totals}>
+                  <div>
+                    <dt>{t('order.subtotal')} ({itemCount})</dt>
+                    <dd>{money(total)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('order.delivery')}</dt>
+                    <dd className={styles.muted}>{t('order.deliveryValue')}</dd>
+                  </div>
+                  <div className={styles.grand}>
+                    <dt>{t('order.total')}</dt>
+                    <dd>{money(total)}</dd>
+                  </div>
+                </dl>
+                <Link href="/checkout" className={`btn btn-primary btn-block ${styles['big-button']}`}>
+                  {t('order.checkout')}
+                  <UiIcon name="arrowRight" size={18} />
+                </Link>
+                <Link href={ROUTES.PRODUCTS} className={styles['text-link']}>{t('order.continue')}</Link>
+              </div>
+
+              <ul className={styles.benefits}>
+                <li><UiIcon name="truck" size={20} /><span>{t('home.benefits.delivery.text')}</span></li>
+                <li><UiIcon name="wallet" size={20} /><span>{t('home.benefits.payment.text')}</span></li>
+                <li>
+                  <UiIcon name="refresh" size={20} />
+                  <span><Link href={ROUTES.RETURN}>{t('home.benefits.return.title')}</Link></span>
+                </li>
+              </ul>
+
+              <div className={styles.help}>
+                <p className="t-headline-sm">{t('catalog.helpTitle')}</p>
+                <div className={styles['help-links']}>
+                  <a href={CONTACTS.telegram} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-sm">
+                    <Icon name="telegram" size={18} alt="" />
+                    Telegram
+                  </a>
+                  <a href={CONTACTS.viber} className="btn btn-light btn-sm">
+                    <Icon name="viber" size={18} alt="" />
+                    Viber
+                  </a>
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
+      </div>
     </>
   )
 }

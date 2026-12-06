@@ -9,15 +9,18 @@ export function CartProvider({ children }) {
   const [cartItems, setCartItems, isReady] = useLocalStorage('cart', [])
 
   const addToCart = (productData) => {
-    const { product_id, variantId, name, name_ru, price, image, article, quantity = 1, color, category} = productData
+    const {
+      product_id, variantId, name, name_ru, price, image, article, quantity = 1, color, category,
+      color_display_name = null, color_display_name_ru = null,
+    } = productData
     const cartItemId = `${product_id}-${variantId}`
 
     const existingItemIndex = cartItems.findIndex(item => item.id === cartItemId)
 
     if (existingItemIndex >= 0) {
-      const updatedItems = [...cartItems]
-      updatedItems[existingItemIndex].quantity += quantity
-      setCartItems(updatedItems)
+      setCartItems(cartItems.map((item, index) =>
+        index === existingItemIndex ? { ...item, quantity: item.quantity + quantity } : item
+      ))
     } else {
       const newItem = {
         id: cartItemId,
@@ -30,6 +33,9 @@ export function CartProvider({ children }) {
         article,
         quantity,
         color,
+        // shown in the cart; older cart items only have the colour code
+        color_display_name,
+        color_display_name_ru,
         category
       }
       setCartItems([...cartItems, newItem])

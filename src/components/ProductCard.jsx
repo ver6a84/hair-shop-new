@@ -51,6 +51,8 @@ export default function ProductCard({ product, className = '' }) {
       article: product.article,
       quantity: 1,
       color: selected.color,
+      color_display_name: selected.color_display_name || null,
+      color_display_name_ru: selected.color_display_name_ru || null,
       category: product.category
     })
     setIsAdded(true)

@@ -1,25 +1,30 @@
 'use client'
 
-import { useCart } from '@/context/CartContext'
-import { getImageUrlByKey } from '@/api/images'
 import Head from 'next/head'
-import CanonicalLink from '@/components/CanonicalLink'
 import Link from 'next/link'
 import { useState } from 'react'
-import styles from '@/styles/pages.module.css'
-import { CATEGORIES_URLS } from '@/utils/constants'
+import CanonicalLink from '@/components/CanonicalLink'
+import Icon from '@/components/icon'
+import UiIcon from '@/components/ui/UiIcon'
+import OrderSteps from '@/components/order/OrderSteps'
+import OrderItemImage from '@/components/order/OrderItemImage'
+import { useCart } from '@/context/CartContext'
 import { useTranslation } from '@/hooks/useTranslation'
+import { CONTACTS, ROUTES } from '@/utils/constants'
+import { formatPrice } from '@/utils/format'
 import { getLocalizedField } from '@/utils/i18n'
+import styles from '@/components/order/Order.module.css'
 
 const API_URL = 'https://api.perukytyt.com/api/checkout'
+const FORM_ID = 'checkout-form'
 
 export default function CheckoutPage() {
-  const { cartItems, total, itemCount, clearCart } = useCart()
+  const { cartItems, total, itemCount, isReady, clearCart } = useCart()
   const { t, locale } = useTranslation()
+  const money = (value) => `${formatPrice(value)} ${t('currency')}`
 
   const [isSending, setIsSending] = useState(false)
-  const [orderComplete, setOrderComplete] = useState(false)
-  const [orderData, setOrderData] = useState(null)
+  const [order, setOrder] = useState(null)
   const [error, setError] = useState(null)
 
   const handleSubmit = async (e) => {
@@ -27,6 +32,7 @@ export default function CheckoutPage() {
     if (isSending) return
 
     const form = e.target
+    // the same payload as before the redesign
     const payload = {
       name: form.user_name.value.trim(),
       phone: form.user_phone.value.trim(),
@@ -51,87 +57,102 @@ export default function CheckoutPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
+      if (!res.ok) throw new Error(`checkout: ${res.status}`)
+      const data = await res.json().catch(() => ({}))
 
-      if (!res.ok) throw new Error('Помилка при оформленні замовлення')
-
-      setOrderData(payload)
-      setOrderComplete(true)
+      // keep what the customer saw (localized names, pictures) for the confirmation
+      setOrder({
+        ...payload,
+        id: data.orderId || null,
+        items: cartItems.map((item) => ({ ...item })),
+        total,
+      })
       clearCart()
-    } catch {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      console.error(err)
       setError(t('checkout.error'))
     } finally {
       setIsSending(false)
     }
   }
 
-  if (orderComplete && orderData) {
+  const itemList = (items) => (
+    <ul className={styles['mini-items']}>
+      {items.map((item) => {
+        const colorName = getLocalizedField(item, 'color_display_name', locale)
+        return (
+          <li key={item.id}>
+            <OrderItemImage image={item.image} width={56} height={72} className={styles['mini-image']} />
+            <div>
+              <p className={styles['mini-name']}>{getLocalizedField(item, 'name', locale)}</p>
+              <p className={styles['item-meta']}>{t('order.color', { color: colorName || item.color })} · {item.quantity} × {money(item.price)}</p>
+            </div>
+            <strong>{money(item.price * item.quantity)}</strong>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
+  const head = (title) => (
+    <>
+      <Head>
+        <title>{title}</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <CanonicalLink path="/checkout" />
+    </>
+  )
+
+  if (order) {
     return (
       <>
-        <Head>
-          <title>{t('meta.checkoutSuccessTitle')}</title>
-          <meta name="robots" content="noindex, nofollow" />
-        </Head>
-        <CanonicalLink path="/checkout" />
+        {head(t('meta.checkoutSuccessTitle'))}
+        <div className={`${styles.page} ds-container`}>
+          <OrderSteps current="done" />
+          <div className={styles.success}>
+            <span className={styles['success-icon']}><UiIcon name="check" size={32} strokeWidth={2.25} /></span>
+            <h1 className={styles.title}>{t('checkout.thanks')}</h1>
+            {order.id && <p className={styles['order-number']}>{t('order.orderNumber', { id: order.id })}</p>}
+            <p className="t-body-md t-secondary">{t('checkout.willContact')}</p>
 
-        <div className={`${styles['checkout-page']} container`}>
-          <div className={styles['checkout-success']}>
-            <h1>{t('checkout.thanks')}</h1>
-            <p>{t('checkout.willContact')}</p>
+            <div className={styles['success-grid']}>
+              <section className={styles.card}>
+                <h2 className={styles['card-title']}>{t('checkout.details')}</h2>
+                <dl className={styles.details}>
+                  <div><dt>{t('checkout.name')}</dt><dd>{order.name}</dd></div>
+                  <div><dt>{t('checkout.phone')}</dt><dd>{order.phone}</dd></div>
+                  {order.email && <div><dt>Email</dt><dd>{order.email}</dd></div>}
+                  <div><dt>{t('checkout.address')}</dt><dd>{order.address}</dd></div>
+                  {order.notes && <div><dt>{t('checkout.comment')}</dt><dd>{order.notes}</dd></div>}
+                </dl>
+                {itemList(order.items)}
+                <div className={`${styles.grand} ${styles['grand-row']}`}>
+                  <span>{t('order.total')}</span>
+                  <strong>{money(order.total)}</strong>
+                </div>
+              </section>
 
-            <div className={styles['order-summary']}>
-              <h2>{t('checkout.details')}</h2>
-              <ul>
-                <li><strong>{t('checkout.name')}:</strong> {orderData.name}</li>
-                <li><strong>{t('checkout.phone')}:</strong> {orderData.phone}</li>
-                {orderData.email && (
-                  <li><strong>Email:</strong> {orderData.email}</li>
-                )}
-                <li><strong>{t('checkout.address')}:</strong> {orderData.address}</li>
-              </ul>
-
-              <h2>{t('checkout.items')}</h2>
-              <ul>
-                {orderData.product_list.map((item, i) => (
-                  <li key={i}>
-                    {item.name} — {t('checkout.itemLine', { quantity: item.quantity, price: item.price })}
-                  </li>
-                ))}
-              </ul>
-              <p className={styles['order-total']}>
-                <strong>{t('checkout.total', { total: orderData.product_list.reduce((s, i) => s + i.price * i.quantity, 0) })}</strong>
-              </p>
-
-              {orderData.notes && (
-                <>
-                  <h2>{t('checkout.comment')}</h2>
-                  <p>{orderData.notes}</p>
-                </>
-              )}
+              <section className={styles.card}>
+                <h2 className={styles['card-title']}>{t('order.nextTitle')}</h2>
+                <ol className={styles.next}>
+                  <li>{t('order.next1')}</li>
+                  <li>{t('order.next2')}</li>
+                  <li>{t('order.next3')}</li>
+                </ol>
+                <h3 className={styles['card-subtitle']}>{t('checkout.ourContacts')}</h3>
+                <ul className={styles.contacts}>
+                  {CONTACTS.phones.map((phone) => (
+                    <li key={phone.href}><UiIcon name="phone" size={16} /><a href={phone.href}>{phone.label}</a></li>
+                  ))}
+                  <li><UiIcon name="send" size={16} /><a href={CONTACTS.telegram} target="_blank" rel="noopener noreferrer">Telegram</a></li>
+                  <li><UiIcon name="chat" size={16} /><a href={CONTACTS.viber}>Viber</a></li>
+                </ul>
+              </section>
             </div>
 
-            <div className={styles['checkout-contacts']}>
-              <h2>{t('checkout.ourContacts')}</h2>
-              <p>{t('checkout.questions')}</p>
-              <ul>
-                <li>
-                  {t('checkout.phone')}: <a href="tel:+380932054774">+380 (93) 205-47-74</a>,{' '}
-                  <a href="tel:+380634367991">+380 (63) 436-79-91</a>
-                </li>
-                <li>
-                  Email: <a href="mailto:perukitut@gmail.com">perukitut@gmail.com</a>
-                </li>
-                <li>
-                  Telegram:{' '}
-                  <a href="https://t.me/perukytut" target="_blank" rel="noopener noreferrer">
-                    @perukytut
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <Link href="/products" className={styles['checkout-continue']}>
-              {t('checkout.continueShopping')}
-            </Link>
+            <Link href={ROUTES.PRODUCTS} className="btn btn-primary">{t('checkout.continueShopping')}</Link>
           </div>
         </div>
       </>
@@ -140,158 +161,147 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <Head>
-        <title>{t('meta.checkoutTitle')}</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Head>
-      <CanonicalLink path="/checkout" />
+      {head(t('meta.checkoutTitle'))}
+      <div className={`${styles.page} ds-container`}>
+        <OrderSteps current="checkout" />
 
-      <div className={`${styles['checkout-page']} container`}>
-        <h1>{t('checkout.title')}</h1>
+        <header className={styles.head}>
+          <h1 className={styles.title}>{t('checkout.title')}</h1>
+        </header>
 
-        {cartItems.length === 0 ? (
-          <div className={styles['checkout-empty']}>
-            <p>{t('checkout.emptyCart')}</p>
-            <Link href="/products" className={styles['checkout-continue']}>
-              {t('checkout.toCatalog')}
-            </Link>
+        {!isReady ? (
+          <div className={styles.loading} aria-hidden="true" />
+        ) : cartItems.length === 0 ? (
+          <div className={styles.empty}>
+            <span className="ds-icon-bubble"><UiIcon name="bag" size={22} /></span>
+            <h2 className="t-headline-md">{t('order.emptyTitle')}</h2>
+            <p className="t-body-md t-secondary">{t('checkout.emptyCart')}</p>
+            <div className={styles['empty-actions']}>
+              <Link href={ROUTES.PRODUCTS} className="btn btn-primary">{t('checkout.toCatalog')}</Link>
+            </div>
           </div>
         ) : (
-          <div className={styles['checkout-layout']}>
-            <div className={styles['checkout-cart-summary']}>
-              <h2>{t('checkout.yourOrder')}</h2>
-              <div className={styles['checkout-items']}>
-                {cartItems.map((item) => (
-                  <div key={item.id} className={styles['checkout-item']}>
-                    <img
-                      src={getImageUrlByKey(item.image, { width: 80, height: 100, quality: 50 })}
-                      alt={getLocalizedField(item, 'name', locale)}
-                      className={styles['checkout-item-img']}
-                    />
-                    <div className={styles['checkout-item-info']}>
-                      <Link href={`/products/${CATEGORIES_URLS[item.category]}/${item.product_id}`}>
-                        {getLocalizedField(item, 'name', locale)}
-                      </Link>
-                      <span>{t('checkout.color', { color: item.color })}</span>
-                      <span>{t('checkout.article', { article: item.article })}</span>
-                      <span>{t('checkout.itemLine', { quantity: item.quantity, price: item.price })}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className={styles['order-total']}>
-                {t('checkout.summary', { count: itemCount })} <strong>{t('checkout.summaryTotal', { total })}</strong>
-              </p>
-            </div>
+          <div className={styles.layout}>
+            <form id={FORM_ID} className={styles.form} onSubmit={handleSubmit} autoComplete="on">
+              <section className={styles.card}>
+                <h2 className={styles['section-title']}><span>1</span>{t('order.contactStep')}</h2>
+                <div className={styles.fields}>
+                  <label className={`${styles.field} ${styles['field-wide']}`}>
+                    <span>{t('checkout.name')} <em aria-hidden="true">*</em></span>
+                    <input type="text" name="user_name" placeholder={t('checkout.namePlaceholder')} autoComplete="name" required />
+                  </label>
+                  <label className={styles.field}>
+                    <span>{t('checkout.phone')} <em aria-hidden="true">*</em></span>
+                    <input type="tel" name="user_phone" placeholder="+380..." autoComplete="tel" inputMode="tel" required />
+                  </label>
+                  <label className={styles.field}>
+                    <span>Email</span>
+                    <input type="email" name="user_email" placeholder="example@gmail.com" autoComplete="email" />
+                  </label>
+                </div>
+                <p className={styles['field-note']}>{t('order.requiredNote')}</p>
+              </section>
 
-            <form
-              className={styles['checkout-form']}
-              onSubmit={handleSubmit}
-              autoComplete="on"
-            >
-              <h2>{t('checkout.contactInfo')}</h2>
-
-              <div className={styles['checkout-field']}>
-                <label htmlFor="user_name">
-                  {t('checkout.name')} <span className={styles['required']}>*</span>
+              <section className={styles.card}>
+                <h2 className={styles['section-title']}><span>2</span>{t('order.deliveryStep')}</h2>
+                <label className={styles.field}>
+                  <span>{t('checkout.address')} <em aria-hidden="true">*</em></span>
+                  <input type="text" name="user_address" placeholder={t('checkout.addressPlaceholder')} autoComplete="street-address" required />
                 </label>
-                <input
-                  type="text"
-                  id="user_name"
-                  name="user_name"
-                  placeholder={t('checkout.namePlaceholder')}
-                  autoComplete="name"
-                  required
-                />
-              </div>
+                <p className={styles.info}>
+                  <UiIcon name="truck" size={20} />
+                  <span>
+                    {t('checkout.deliveryText')}{' '}
+                    <Link href={ROUTES.DELIVERY}>{t('checkout.deliveryMore')}</Link>
+                  </span>
+                </p>
+              </section>
 
-              <div className={styles['checkout-field']}>
-                <label htmlFor="user_phone">
-                  {t('checkout.phone')} <span className={styles['required']}>*</span>
-                </label>
-                <input
-                  type="tel"
-                  id="user_phone"
-                  name="user_phone"
-                  placeholder="+380..."
-                  autoComplete="tel"
-                  required
-                />
-              </div>
-
-              <div className={styles['checkout-field']}>
-                <label htmlFor="user_email">Email</label>
-                <input
-                  type="email"
-                  id="user_email"
-                  name="user_email"
-                  placeholder="example@gmail.com"
-                  autoComplete="email"
-                />
-              </div>
-
-              <div className={styles['checkout-field']}>
-                <label htmlFor="user_address">
-                  {t('checkout.address')} <span className={styles['required']}>*</span>
-                </label>
-                <input
-                  type="text"
-                  id="user_address"
-                  name="user_address"
-                  placeholder={t('checkout.addressPlaceholder')}
-                  autoComplete="street-address"
-                  required
-                />
-              </div>
-
-              <div className={styles['checkout-field']}>
-                <label htmlFor="user_notes">{t('checkout.notes')}</label>
-                <textarea
-                  id="user_notes"
-                  name="user_notes"
-                  rows="3"
-                  placeholder={t('checkout.notesPlaceholder')}
-                />
-              </div>
-
-              <p className={styles['checkout-hint']}>
-                {t('checkout.hint')}
-              </p>
-
-              <div className={styles['checkout-terms']}>
-                <h3>{t('checkout.paymentTitle')}</h3>
-                <ul>
-                  <li>{t('checkout.paymentCod')}</li>
-                  <li>{t('checkout.paymentCard')}</li>
+              <section className={styles.card}>
+                <h2 className={styles['section-title']}><span>3</span>{t('order.paymentStep')}</h2>
+                <ul className={styles.payment}>
+                  <li><UiIcon name="wallet" size={20} /><span>{t('checkout.paymentCod')}</span></li>
+                  <li><UiIcon name="check" size={20} /><span>{t('checkout.paymentCard')}</span></li>
                 </ul>
-                <h3>{t('checkout.deliveryTitle')}</h3>
-                <p>
-                  {t('checkout.deliveryText')}{' '}
-                  <Link href="/delivery-ukraine">{t('checkout.deliveryMore')}</Link>
-                </p>
-                <p className={styles['checkout-consent']}>
-                  {t('checkout.consentPrefix')}{' '}
-                  <Link href="/return">{t('checkout.consentReturn')}</Link>,{' '}
-                  <Link href="/oferta">{t('checkout.consentOffer')}</Link> {t('checkout.consentAnd')}{' '}
-                  <Link href="/privacy">{t('checkout.consentPrivacy')}</Link>.
-                </p>
+                <p className={styles['field-note']}>{t('checkout.hint')}</p>
+              </section>
+
+              <section className={styles.card}>
+                <h2 className={styles['section-title']}><span>4</span>{t('order.noteStep')}</h2>
+                <label className={styles.field}>
+                  <span className="visually-hidden">{t('checkout.notes')}</span>
+                  <textarea name="user_notes" rows={3} placeholder={t('checkout.notesPlaceholder')} />
+                </label>
+              </section>
+
+              {/* on phones the button sits under the form; on wide screens it is in the summary */}
+              <div className={styles['form-submit']}>
+                {error && <p className={styles.error} role="alert">{error}</p>}
+                <button type="submit" className={`btn btn-primary btn-block ${styles['big-button']}`} disabled={isSending}>
+                  {isSending ? t('checkout.sending') : `${t('checkout.submit')} · ${money(total)}`}
+                </button>
+                <Consent t={t} />
+              </div>
+            </form>
+
+            <aside className={`${styles.aside} ${styles['checkout-aside']}`}>
+              <div className={styles.summary}>
+                <div className={styles['summary-head']}>
+                  <h2 className={styles['summary-title']}>{t('checkout.yourOrder')}</h2>
+                  <Link href={ROUTES.CART} className={styles['text-link']}>{t('order.backToCart')}</Link>
+                </div>
+                {itemList(cartItems)}
+                <dl className={styles.totals}>
+                  <div>
+                    <dt>{t('order.subtotal')} ({itemCount})</dt>
+                    <dd>{money(total)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('order.delivery')}</dt>
+                    <dd className={styles.muted}>{t('order.deliveryValue')}</dd>
+                  </div>
+                  <div className={styles.grand}>
+                    <dt>{t('order.total')}</dt>
+                    <dd>{money(total)}</dd>
+                  </div>
+                </dl>
+                <div className={styles['summary-submit']}>
+                  {error && <p className={styles.error} role="alert">{error}</p>}
+                  <button type="submit" form={FORM_ID} className={`btn btn-primary btn-block ${styles['big-button']}`} disabled={isSending}>
+                    {isSending ? t('checkout.sending') : t('checkout.submit')}
+                  </button>
+                  <Consent t={t} />
+                </div>
               </div>
 
-              {error && (
-                <div className={styles['checkout-error']}>{error}</div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSending}
-                className={styles['checkout-submit']}
-              >
-                {isSending ? t('checkout.sending') : t('checkout.submit')}
-              </button>
-            </form>
+              <div className={`${styles.help} ${styles['checkout-help']}`}>
+                <p className="t-headline-sm">{t('catalog.helpTitle')}</p>
+                <div className={styles['help-links']}>
+                  <a href={CONTACTS.telegram} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-sm">
+                    <Icon name="telegram" size={18} alt="" />
+                    Telegram
+                  </a>
+                  <a href={CONTACTS.viber} className="btn btn-light btn-sm">
+                    <Icon name="viber" size={18} alt="" />
+                    Viber
+                  </a>
+                </div>
+              </div>
+            </aside>
           </div>
         )}
       </div>
     </>
+  )
+}
+
+function Consent({ t }) {
+  return (
+    <p className={styles.consent}>
+      {t('checkout.consentPrefix')}{' '}
+      <Link href={ROUTES.RETURN}>{t('checkout.consentReturn')}</Link>,{' '}
+      <Link href={ROUTES.OFERTA}>{t('checkout.consentOffer')}</Link> {t('checkout.consentAnd')}{' '}
+      <Link href={ROUTES.PRIVACY}>{t('checkout.consentPrivacy')}</Link>.
+    </p>
   )
 }
