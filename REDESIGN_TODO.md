@@ -67,10 +67,6 @@ Not built, because products do not have this information yet:
 - [ ] Delivery method choice with city and branch fields (or Nova Poshta search, needs their API key): now one address field.
 - [ ] Online payment, payment in parts, free delivery threshold, "do not call me": not offered by the shop.
 
-## Texts to check
-
-- [ ] "Як обрати перуку", FAQ "Чи можна повернути перуку, якщо вона не підійшла?" answers "Так…", but the return page says worn wigs of proper quality are not returnable (КМУ №172). Make them agree (both locales, and the `faq` list used for Google).
-
 ## Clean-up
 
 - [ ] `src/styles/pages.module.css` and `variables.css` are no longer used by the redesigned pages; remove what is left unused.
