@@ -36,11 +36,12 @@ export const getProducts = async ({
   })
 
   const data = await response.json()
-  const { products, totalPages } = data;
+  const { products, totalPages, totalProducts } = data;
 
   return {
     items: products,
-    totalPages
+    totalPages,
+    totalProducts: totalProducts || 0
   }
 }
 

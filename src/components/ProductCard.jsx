@@ -152,8 +152,10 @@ export default function ProductCard({ product, className = '' }) {
             disabled={!isAvailable}
             aria-live="polite"
           >
-            <UiIcon name="bag" size={18} />
-            {!isAvailable ? t('product.outOfStock') : isAdded ? t('products.added') : t('products.buy')}
+            <UiIcon name={isAdded ? 'check' : 'bag'} size={18} />
+            <span className={styles['buy-text']}>
+              {!isAvailable ? t('product.outOfStock') : isAdded ? t('products.added') : t('products.buy')}
+            </span>
           </button>
         </div>
       </div>

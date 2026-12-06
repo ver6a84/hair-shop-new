@@ -50,6 +50,15 @@ const PATHS = {
   close: <path d="M6 6l12 12M18 6 6 18" />,
   arrowRight: <path d="M5 12h14m-5-5 5 5-5 5" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  chevronLeft: <path d="m15 6-6 6 6 6" />,
+  sliders: (
+    <>
+      <path d="M4 7h10m4 0h2M4 17h4m4 0h8" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
+    </>
+  ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
   store: (
     <>

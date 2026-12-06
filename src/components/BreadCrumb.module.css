@@ -1,17 +1,40 @@
 .breadcrumb {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    padding: var(--spacing-xs) 0;
-    margin-bottom: var(--spacing-md);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--c-text-muted);
 }
-.breadcrumb a.active{
-    color: var(--text-dark);
-    font-weight: 500;
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
 }
-.breadcrumb .current {
-    color: var(--text-dark);
-    font-weight: 500;
+
+.list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
 }
-.separator{
-    margin-inline:var(--spacing-xs) ;
+
+.list a {
+  transition: color 0.15s ease;
+}
+
+.list a:hover {
+  color: var(--c-primary);
+}
+
+.separator {
+  flex-shrink: 0;
+  color: var(--c-border-prominent);
+}
+
+.current {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--c-text-primary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

@@ -1,6 +1,6 @@
 # Redesign: what is left before release
 
-Branch `redesign/home`. Design source: Stitch project "Wig E-Commerce Design".
+Branches `redesign/home` (released), `redesign/catalog`. Design source: Stitch project "Wig E-Commerce Design".
 Search the code for `TODO(redesign)` to find each place mentioned here.
 
 ## Done
@@ -12,6 +12,8 @@ Search the code for `TODO(redesign)` to find each place mentioned here.
 - Product card (used on the home page, catalog, favourites, search): material tag, favourite heart, colour thumbnails, "Купити" button
 - Favourites: work fully, stored in the browser (`localStorage`), page `/favorites`
 - All new texts in Ukrainian and Russian
+- Catalog (`/products/[slug]`): title and intro per category, length tabs for wigs, filters sidebar (on phones a panel that slides up), active filter chips, sorting, numbered pages, store block. 12 products per page.
+- `/products`: category cards from the home page
 
 ## Needs your action
 
@@ -46,7 +48,12 @@ The current values are taken from the old footer (`t.me/perukytut`, Viber `+3809
 - Flat colour dots on product cards: the real variant photos are shown as round thumbnails instead.
 - Material Symbols font: icons are inline SVG (`src/components/ui/UiIcon.jsx`) plus the existing brand icons.
 
+### Catalog filters from the design that need data first
+Not built, because products do not have this information yet:
+- [ ] Bangs (straight / side / none), shade palette, cap construction (classic, monofilament, lace front), "mixed" hair type: need new product fields in the database and the admin.
+- [ ] Number of products next to each filter option and "Популярні" / "Новинки" sorting: need API changes.
+
 ## Next pages to redesign
 
-Catalog (`/products/[slug]`), product page, cart & checkout, care guide — all have Stitch screens.
+Product page, cart & checkout, care guide — all have Stitch screens.
 They still use the old styles (`variables.css`, `pages.module.css`) but already get the new header, footer, fonts and product card.

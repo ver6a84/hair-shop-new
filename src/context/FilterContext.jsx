@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 
 const FilterContext = createContext()
@@ -11,12 +11,14 @@ export function FilterProvider({ children }) {
   const pathname = usePathname()
 
   // Filter state
-  const [selectedType, setSelectedType] = useState([])
-  const [selectedLength, setSelectedLength] = useState([])
-  const [minPrice, setMinPrice] = useState('')
-  const [maxPrice, setMaxPrice] = useState('')
-  const [sortOrder, setSortOrder] = useState('')
-  const [currentPage, setCurrentPage] = useState(1)
+  // start from the URL, so the server render already shows the chosen filters
+  const param = (name) => searchParams?.get(name) || ''
+  const [selectedType, setSelectedType] = useState(() => param('type') ? param('type').split(',').map(t => t.trim()) : [])
+  const [selectedLength, setSelectedLength] = useState(() => param('length') ? param('length').split(',').map(l => l.trim().toUpperCase()) : [])
+  const [minPrice, setMinPrice] = useState(() => param('minPrice'))
+  const [maxPrice, setMaxPrice] = useState(() => param('maxPrice'))
+  const [sortOrder, setSortOrder] = useState(() => param('sortOrder'))
+  const [currentPage, setCurrentPage] = useState(() => Number(param('page')) || 1)
   
   // UI state
   const [isFiltersOpen, setIsFiltersOpen] = useState(false)
@@ -94,6 +96,12 @@ export function FilterProvider({ children }) {
     updateQuery({ length: newLengths })
   }
 
+  // the length tabs pick one length (or none for "all")
+  const setLengths = (lengths) => {
+    setSelectedLength(lengths)
+    updateQuery({ length: lengths })
+  }
+
   const applyPriceFilter = (min, max) => {
     setMinPrice(min)
     setMaxPrice(max)
@@ -118,11 +126,11 @@ export function FilterProvider({ children }) {
     setSelectedLength([])
     setMinPrice('')
     setMaxPrice('')
-    setSortOrder('')
     setCurrentPage(1)
-    
-    // Clear URL params
+
+    // clear the filters, keep the chosen sorting
     const params = new URLSearchParams()
+    if (sortOrder) params.set('sortOrder', sortOrder)
     params.set('page', '1')
     router.push(`${pathname}?${params.toString()}`)
   }
@@ -138,6 +146,7 @@ export function FilterProvider({ children }) {
 
   // UI actions
   const toggleFiltersOpen = () => setIsFiltersOpen(!isFiltersOpen)
+  const closeFiltersPanel = useCallback(() => setIsFiltersOpen(false), [])
   const toggleMaterialOpen = () => setIsMaterialOpen(!isMaterialOpen)
   const togglePriceOpen = () => setIsPriceOpen(!isPriceOpen)
   const toggleLengthOpen = () => setIsLengthOpen(!isLengthOpen)
@@ -191,6 +200,7 @@ export function FilterProvider({ children }) {
     // Actions
     toggleType,
     toggleLength,
+    setLengths,
     applyPriceFilter,
     setSort,
     setPage,
@@ -199,6 +209,7 @@ export function FilterProvider({ children }) {
     
     // UI Actions
     toggleFiltersOpen,
+    closeFiltersPanel,
     toggleMaterialOpen,
     togglePriceOpen,
     toggleLengthOpen,

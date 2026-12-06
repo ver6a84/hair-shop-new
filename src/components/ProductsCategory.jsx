@@ -1,29 +1,29 @@
-import CategoriesCard from '@/components/CategoriesCard'
-import BreadCrumb from '@/components/BreadCrumb'
-import { PRODUCT_CATEGORIES } from '@/utils/constants'
-import styles from '@/styles/pages.module.css'
 import Head from 'next/head'
+import BreadCrumb from '@/components/BreadCrumb'
+import { CategoryGrid } from '@/components/home/HomeCategories'
+import StoreSection from '@/components/home/StoreSection'
 import { useTranslation } from '@/hooks/useTranslation'
+import styles from '@/components/catalog/Catalog.module.css'
 
-export default function CatalogPage({ showBreadCrumb = true }) {
+// /products: the list of categories
+export default function CatalogPage() {
   const { t } = useTranslation()
 
   return (
     <>
-    {showBreadCrumb && (
       <Head>
         <title>{t('meta.catalogTitle')}</title>
       </Head>
-    )}
-    <div className={`${styles['products-page']} container`}>
-      {showBreadCrumb ? <h1>{t('home.ourProducts')}</h1> : <h2>{t('home.ourProducts')}</h2>}
-      {showBreadCrumb && <BreadCrumb />}
-      <div className={styles['cards-grid']}>
-        {Object.values(PRODUCT_CATEGORIES).map((item) => (
-          <CategoriesCard key={item} categoryId={item} />
-        ))}
+      <div className={`${styles.page} ds-container`}>
+        <BreadCrumb />
+        <header className={`${styles.head} ${styles['head-spaced']}`}>
+          <span className="t-eyebrow">{t('home.categories.eyebrow')}</span>
+          <h1 className={`t-headline-xl ${styles.title}`}>{t('breadcrumb.catalog')}</h1>
+          <p className={`t-body-md t-secondary ${styles.intro}`}>{t('home.categories.text')}</p>
+        </header>
+        <CategoryGrid />
       </div>
-    </div>
+      <StoreSection />
     </>
   )
 }
