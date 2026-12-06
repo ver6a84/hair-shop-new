@@ -1,98 +1,112 @@
-'use client'
-
 import Head from 'next/head'
 import CanonicalLink from '@/components/CanonicalLink'
+import Breadcrumb from '@/components/BreadCrumb'
 import Icon from '@/components/icon'
-import styles from '@/styles/pages.module.css'
+import UiIcon from '@/components/ui/UiIcon'
+import StoreSection from '@/components/home/StoreSection'
+import ContactForm from '@/components/info/ContactForm'
+import { CONTACTS } from '@/utils/constants'
 import { useTranslation } from '@/hooks/useTranslation'
+import info from '@/components/info/Info.module.css'
+import styles from '@/components/info/Contact.module.css'
 
 export default function Contact() {
   const { t } = useTranslation()
 
+  const cards = [
+    {
+      key: 'phone',
+      icon: <UiIcon name="phone" size={22} />,
+      title: t('contact.phone'),
+      links: CONTACTS.phones.map((phone) => ({ href: phone.href, label: phone.label })),
+      note: t('contactPage.phoneNote'),
+    },
+    {
+      key: 'telegram',
+      icon: <Icon name="telegram" size={24} alt="" />,
+      title: 'Telegram',
+      links: [{ href: CONTACTS.telegram, label: '@perukytut', external: true }],
+      note: t('contactPage.messengerNote'),
+    },
+    {
+      key: 'viber',
+      icon: <Icon name="viber" size={24} alt="" />,
+      title: 'Viber',
+      links: [{ href: CONTACTS.viber, label: CONTACTS.phones[0].label }],
+      note: t('contactPage.messengerNote'),
+    },
+    {
+      key: 'email',
+      icon: <UiIcon name="send" size={22} />,
+      title: 'Email',
+      links: [{ href: `mailto:${CONTACTS.email}`, label: CONTACTS.email }],
+    },
+  ]
+
   return (
     <>
-    <Head>
-      <title>{t('meta.contactTitle')}</title>
-    </Head>
-    <CanonicalLink path="/contact" />
-    <div className={`${styles['contact-page']} container`}>
-      <h1>{t('contact.title')}</h1>
+      <Head>
+        <title>{t('meta.contactTitle')}</title>
+        <meta name="description" key="description" content={t('contactPage.description')} />
+      </Head>
+      <CanonicalLink path="/contact" />
 
-      <div className={styles['contact-info']}>
-        <div className={styles['contact-item']}>
-          <Icon name="phone" />
-          <div>
-            <h3>{t('contact.phone')}</h3>
-            <a href="tel:+380932054774">+380 (93) 205-47-74</a>
-            <a href="tel:+380634367991">+380 (63) 436-79-91</a>
-          </div>
-        </div>
+      <div className={`${info.page} ds-container`}>
+        <Breadcrumb items={[{ label: t('contact.title') }]} />
 
-        <div className={styles['contact-item']}>
-          <Icon name="viber" />
-          <div>
-            <h3>Viber</h3>
-            <a href="viber://chat?number=%2B380932054774">
-              +380 (93) 205-47-74
-            </a>
-            <a href="viber://chat?number=%2B380634367991">
-              +380 (63) 436-79-91
-            </a>
-          </div>
-        </div>
+        <header className={info.hero}>
+          <span className="t-eyebrow">{t('contactPage.eyebrow')}</span>
+          <h1 className={info.title}>{t('contact.title')}</h1>
+          <p className={info.intro}>{t('contactPage.intro')}</p>
+        </header>
 
-        <div className={styles['contact-item']}>
-          <Icon name="telegram" />
-          <div>
-            <h3>Telegram</h3>
-            <a href="https://t.me/perukytut" target="_blank" rel="noopener noreferrer">
-              +380 (93) 205-47-74
-            </a>
-            <a href="https://t.me/perukytut" target="_blank" rel="noopener noreferrer">
-              @perukytut
-            </a>
-          </div>
-        </div>
+        <ul className={styles.cards}>
+          {cards.map((card) => (
+            <li key={card.key} className={styles.card}>
+              <span className={styles['card-icon']}>{card.icon}</span>
+              <h2 className={styles['card-title']}>{card.title}</h2>
+              {card.links.map((link) => (
+                <a
+                  key={link.href + link.label}
+                  href={link.href}
+                  className={styles['card-link']}
+                  {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  {link.label}
+                </a>
+              ))}
+              {card.note && <p className={styles['card-note']}>{card.note}</p>}
+            </li>
+          ))}
+        </ul>
 
-        <div className={styles['contact-item']}>
-          <Icon name="mail" />
-          <div>
-            <h3>Email</h3>
-            <a href="mailto:perukitut@gmail.com">
-              perukitut@gmail.com
-            </a>
-          </div>
-        </div>
+        <div className={styles.split}>
+          <ContactForm />
 
-        <div className={styles['contact-item']}>
-          <Icon name="location" />
-          <div>
-            <h3>{t('contact.address')}</h3>
-            <a href='https://www.google.com/maps/place/%D0%9F%D0%B5%D1%80%D1%83%D0%BA%D0%B8+%D0%B2+%D0%92%D1%96%D0%BD%D0%BD%D0%B8%D1%86%D1%96/@49.2387066,28.4998818,17z/data=!3m1!4b1!4m6!3m5!1s0x472d5b2776f32dfb:0x83e6f17cf7b0e329!8m2!3d49.2387066!4d28.4998818!16s%2Fg%2F11kkw9pjdb?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D'>
-              {t('contact.fullAddress')}
-            </a>
-          </div>
-        </div>
-      
-
-      <div className={styles['contact-item']}>
-        <Icon name="calendar" />
-        <div>
-          <h3>{t('contact.schedule')}</h3>
-          <p>{t('contact.scheduleValue')}</p>
+          <aside className={styles.side}>
+            <div className={styles.card}>
+              <h2 className={styles['card-title']}>{t('contact.seller')}</h2>
+              <p className={styles['card-text']}>{t('contact.sellerName')}</p>
+              <p className={styles['card-note']}>{t('contact.sellerCode')}</p>
+            </div>
+            <div className={styles.card}>
+              <h2 className={styles['card-title']}>{t('contactPage.social')}</h2>
+              <div className={styles.social}>
+                <a href={CONTACTS.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-sm">
+                  <Icon name="instagram" size={18} alt="" />
+                  Instagram
+                </a>
+                <a href={CONTACTS.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-light btn-sm">
+                  <Icon name="facebook" size={18} alt="" />
+                  Facebook
+                </a>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
 
-      <div className={styles['contact-item']}>
-        <Icon name="copyright" />
-        <div>
-          <h3>{t('contact.seller')}</h3>
-          <p>{t('contact.sellerName')}</p>
-          <p>{t('contact.sellerCode')}</p>
-        </div>
-      </div>
-    </div>
-    </div>
+      <StoreSection />
     </>
   )
 }

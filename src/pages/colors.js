@@ -1,23 +1,17 @@
-import Head from 'next/head'
-import CanonicalLink from '@/components/CanonicalLink'
+import InfoPage from '@/components/info/InfoPage'
 import { useTranslation } from '@/hooks/useTranslation'
 import * as uk from '@/content/colors/uk'
 import * as ru from '@/content/colors/ru'
 
 const CONTENT = { uk, ru }
 
-export default function ColorsPage() {
+export default function Colors() {
   const { locale } = useTranslation()
-  const { meta, default: Content } = CONTENT[locale] || CONTENT.uk
+  const { meta, page, default: Content } = CONTENT[locale] || CONTENT.uk
 
   return (
-    <>
-      <Head>
-        <title>{meta.title}</title>
-        <meta name="description" key="description" content={meta.description} />
-      </Head>
-      <CanonicalLink path="/colors" />
+    <InfoPage path="/colors" meta={meta} {...page}>
       <Content />
-    </>
+    </InfoPage>
   )
 }

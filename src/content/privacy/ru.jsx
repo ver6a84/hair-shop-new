@@ -1,17 +1,30 @@
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Политика конфиденциальности | Перуки Тут',
   description: 'Какие персональные данные собирает интернет-магазин париков Перуки Тут, зачем они нужны, как мы их храним и защищаем.',
 }
 
+export const page = {
+  eyebrow: 'Документы',
+  title: 'Политика конфиденциальности',
+  intro: null,
+  toc: [
+    { id: 'zahalni-polozhennia', title: 'Общие положения' },
+    { id: 'iaki-dani-my-zbyraiemo', title: 'Какие данные мы собираем' },
+    { id: 'navishcho-my-vykorystovuiemo-dani', title: 'Зачем мы используем данные' },
+    { id: 'komu-mozhut-peredavatysia-dani', title: 'Кому могут передаваться данные' },
+    { id: 'faily-cookie-ta-analityka', title: 'Файлы cookie и аналитика' },
+    { id: 'zberihannia-ta-zakhyst-danykh', title: 'Хранение и защита данных' },
+    { id: 'vashi-prava', title: 'Ваши права' },
+    { id: 'kontakty', title: 'Контакты' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['return-page']} container`}>
-      <h1>Политика конфиденциальности</h1>
-
-      <div className={styles['return-content']}>
-        <section className={styles['return-section']}>
+    <>
+        <section id="zahalni-polozhennia">
           <h2>Общие положения</h2>
           <p>
             Эта политика объясняет, какие персональные данные собирает интернет-магазин «Перуки Тут»
@@ -24,9 +37,9 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="iaki-dani-my-zbyraiemo">
           <h2>Какие данные мы собираем</h2>
-          <ul>
+          <ul className={styles.cards}>
             <li>
               <strong>При оформлении заказа:</strong> имя, номер телефона, email, адрес или
               отделение доставки, комментарий к заказу и список выбранных товаров.
@@ -49,7 +62,7 @@ export default function Content() {
           <p>Мы не собираем и не храним данные банковских карт.</p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="navishcho-my-vykorystovuiemo-dani">
           <h2>Зачем мы используем данные</h2>
           <ul>
             <li>для обработки, подтверждения и доставки заказов;</li>
@@ -60,7 +73,7 @@ export default function Content() {
           <p>Мы не продаём и не передаём ваши данные третьим лицам для их маркетинга.</p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="komu-mozhut-peredavatysia-dani">
           <h2>Кому могут передаваться данные</h2>
           <p>Только в объёме, необходимом для выполнения заказа:</p>
           <ul>
@@ -73,7 +86,7 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="faily-cookie-ta-analityka">
           <h2>Файлы cookie и аналитика</h2>
           <p>
             Сайт использует Google Ads для оценки эффективности рекламы — этот сервис может
@@ -84,7 +97,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="zberihannia-ta-zakhyst-danykh">
           <h2>Хранение и защита данных</h2>
           <p>
             Данные передаются по защищённому соединению (HTTPS) и хранятся столько, сколько нужно для
@@ -93,7 +106,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vashi-prava">
           <h2>Ваши права</h2>
           <p>
             Вы имеете право узнать, какие ваши данные мы храним, потребовать их исправления или
@@ -102,9 +115,9 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="kontakty">
           <h2>Контакты</h2>
-          <ul className={styles['return-contacts']}>
+          <ul className={styles.contacts}>
             <li>Продавец (владелец персональных данных): ФЛП Мельникова Оксана Васильевна, РНУКПН 2143917707</li>
             <li>
               Email: <a href="mailto:perukitut@gmail.com">perukitut@gmail.com</a>
@@ -117,7 +130,6 @@ export default function Content() {
           </ul>
           <p>Мы можем обновлять эту политику; актуальная версия всегда доступна на этой странице.</p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

@@ -1,5 +1,4 @@
-import Head from 'next/head'
-import CanonicalLink from '@/components/CanonicalLink'
+import InfoPage from '@/components/info/InfoPage'
 import { SITE_URL } from '@/utils/constants'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -54,23 +53,22 @@ const buildSchemas = ({ meta, faq }, locale) => {
 export default function HowToChooseWig() {
   const { locale } = useTranslation()
   const content = CONTENT[locale] || CONTENT.uk
-  const { meta, default: Content } = content
+  const { meta, page, default: Content } = content
 
   return (
-    <>
-      <Head>
-        <title>{meta.title}</title>
-        <meta name="description" key="description" content={meta.description} />
-        {buildSchemas(content, locale).map((schema) => (
-          <script
-            key={schema['@type']}
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-          />
-        ))}
-      </Head>
-      <CanonicalLink path={PAGE_PATH} />
+    <InfoPage
+      path={PAGE_PATH}
+      meta={meta}
+      {...page}
+      head={buildSchemas(content, locale).map((schema) => (
+        <script
+          key={schema['@type']}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+    >
       <Content />
-    </>
+    </InfoPage>
   )
 }

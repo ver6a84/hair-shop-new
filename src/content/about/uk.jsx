@@ -1,17 +1,26 @@
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Про нас - інтернет-магазин перук Перуки Тут',
   description: 'Інтернет-магазин перук «Перуки Тут» - якісні перуки по Україні. Досвід роботи понад 7 років. Доставка Новою поштою. Офіційна діяльність, реальні контакти.',
 }
 
+export const page = {
+  eyebrow: 'Про магазин',
+  title: 'Про нас - хто ми',
+  intro: 'Магазин перук у Вінниці з 2018 року: натуральні та синтетичні перуки, хвостики, топери та аксесуари для волосся з доставкою по всій Україні.',
+  toc: [
+    { id: 'nash-dosvid-ta-profesionalizm', title: 'Наш досвід та професіоналізм' },
+    { id: 'nashi-harantii-iakosti', title: 'Наші гарантії якості' },
+    { id: 'dovira-ta-bezpeka', title: 'Довіра та безпека' },
+    { id: 'iak-my-pratsiuiemo', title: 'Як ми працюємо' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['about-page']} container`}>
-      <h1>Про нас - хто ми</h1>
-
-      <div className={styles['about-content']}>
-        <section className={styles['about-section']}>
+    <>
+        <section>
           <p>
             <strong>«Перуки Тут»</strong> - це інтернет-магазин перук, який працює на українському
             ринку з 2018 року. Наша місія - допомогти кожному клієнту знайти якісну перуку, що
@@ -24,7 +33,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="nash-dosvid-ta-profesionalizm">
           <h2>Наш досвід та професіоналізм</h2>
           <p>
             Понад 7 років ми спеціалізуємося на продажу натуральних та синтетичних перук,
@@ -47,19 +56,21 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="nashi-harantii-iakosti">
           <h2>Наші гарантії якості</h2>
           <p>
             Ми ретельно відбираємо кожну позицію в нашому каталозі. Працюємо лише з
             постачальниками, яких перевірили на власному досвіді.
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Відбір постачальників</strong> - працюємо з постачальниками, з якими
+              <strong>Відбір постачальників</strong>
+              працюємо з постачальниками, з якими
               співпрацюємо роками, і перевіряємо кожну нову партію.
             </li>
             <li>
-              <strong>Перевірка якості</strong> - кожна перука проходить візуальний контроль перед
+              <strong>Перевірка якості</strong>
+              кожна перука проходить візуальний контроль перед
               відправленням: перевіряємо структуру волокна, якість кріплення, цілісність сітки та
               відповідність заявленому кольору.
             </li>
@@ -70,13 +81,13 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="dovira-ta-bezpeka">
           <h2>Довіра та безпека</h2>
           <p>
             Ми відкриті та прозорі у своїй роботі. Ви завжди можете зв'язатися з нами
             будь-яким зручним способом:
           </p>
-          <ul className={styles['about-contacts']}>
+          <ul className={styles.contacts}>
             <li>
               Телефон: <a href="tel:+380932054774">+380 (93) 205-47-74</a>,{' '}
               <a href="tel:+380634367991">+380 (63) 436-79-91</a>
@@ -110,27 +121,31 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="iak-my-pratsiuiemo">
           <h2>Як ми працюємо</h2>
           <p>
             Замовити якісні перуки в нашому інтернет-магазині просто:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Оберіть товар</strong> - перегляньте каталог, скористайтесь фільтрами
+              <strong>Оберіть товар</strong>
+              перегляньте каталог, скористайтесь фільтрами
               або зверніться до нас за консультацією.
             </li>
             <li>
-              <strong>Оформіть замовлення</strong> - додайте товар у кошик та залиште контактні
+              <strong>Оформіть замовлення</strong>
+              додайте товар у кошик та залиште контактні
               дані. Менеджер зв'яжеться з вами для підтвердження.
             </li>
             <li>
-              <strong>Отримайте доставку</strong> - відправляємо Новою поштою по всій Україні.
+              <strong>Отримайте доставку</strong>
+              відправляємо Новою поштою по всій Україні.
               Термін доставки - 1–3 робочі дні. Також можливий самовивіз із нашого магазину
               у Вінниці.
             </li>
             <li>
-              <strong>Підтримка після покупки</strong> - консультуємо з догляду за перукою,
+              <strong>Підтримка після покупки</strong>
+              консультуємо з догляду за перукою,
               допомагаємо з обміном або поверненням.
             </li>
           </ul>
@@ -138,7 +153,6 @@ export default function Content() {
             Графік роботи: Вт–Нд з 9:00 до 15:30. Онлайн-замовлення приймаємо цілодобово.
           </p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

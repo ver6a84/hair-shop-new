@@ -1,17 +1,29 @@
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Доставка париков по Украине | Перуки Тут',
   description: 'Условия доставки париков по Украине. Доставка Новой почтой за 1–3 дня. Оплата при получении. Интернет-магазин париков Перуки Тут.',
 }
 
+export const page = {
+  eyebrow: 'Покупателям',
+  title: 'Доставка товара',
+  intro: 'Отправляем Новой почтой по всей Украине, доставка занимает 1–3 рабочих дня. В Виннице заказ можно забрать самостоятельно.',
+  toc: [
+    { id: 'sposoby-dostavky', title: 'Способы доставки' },
+    { id: 'terminy-dostavky', title: 'Сроки доставки' },
+    { id: 'vartist-dostavky', title: 'Стоимость доставки' },
+    { id: 'oplata', title: 'Оплата' },
+    { id: 'vazhlyva-informatsiia', title: 'Важная информация' },
+    { id: 'vidmova-vid-posylky', title: 'Отказ от посылки' },
+    { id: 'kontakty', title: 'Контакты' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['delivery-page']} container`}>
-      <h1>Доставка товара</h1>
-
-      <div className={styles['delivery-content']}>
-        <section className={styles['delivery-section']}>
+    <>
+        <section id="sposoby-dostavky">
           <h2>Способы доставки</h2>
           <p>
             Интернет-магазин париков «Перуки Тут» осуществляет доставку по всей территории Украины.
@@ -38,19 +50,21 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="terminy-dostavky">
           <h2>Сроки доставки</h2>
           <p>
             Мы обрабатываем заказы максимально быстро, чтобы вы получили свой парик
             в кратчайшие сроки.
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Обработка заказа</strong> — в течение 1 рабочего дня с момента
+              <strong>Обработка заказа</strong>
+              в течение 1 рабочего дня с момента
               подтверждения.
             </li>
             <li>
-              <strong>Доставка по Украине</strong> — 1–3 рабочих дня в зависимости от региона
+              <strong>Доставка по Украине</strong>
+              1–3 рабочих дня в зависимости от региона
               и выбранного способа доставки.
             </li>
           </ul>
@@ -60,27 +74,31 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="vartist-dostavky">
           <h2>Стоимость доставки</h2>
           <p>
             Стоимость доставки париков рассчитывается по тарифам перевозчика «Новая почта»
             и зависит от выбранного способа получения:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>В отделение Новой почты</strong> — по тарифам Новой почты
+              <strong>В отделение Новой почты</strong>
+              по тарифам Новой почты
               (ориентировочно от 70 грн).
             </li>
             <li>
-              <strong>В почтомат</strong> — по тарифам Новой почты
+              <strong>В почтомат</strong>
+              по тарифам Новой почты
               (ориентировочно от 45 грн).
             </li>
             <li>
-              <strong>Адресная курьерская доставка</strong> — по тарифам Новой почты
+              <strong>Адресная курьерская доставка</strong>
+              по тарифам Новой почты
               (ориентировочно от 100 грн).
             </li>
             <li>
-              <strong>Самовывоз из магазина</strong> — бесплатно.
+              <strong>Самовывоз из магазина</strong>
+              бесплатно.
             </li>
           </ul>
           <p>
@@ -89,25 +107,27 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="oplata">
           <h2>Оплата</h2>
           <p>
             Для вашего удобства мы предлагаем несколько способов оплаты заказа:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Оплата при получении (наложенный платёж)</strong> — оплачиваете
+              <strong>Оплата при получении (наложенный платёж)</strong>
+              оплачиваете
               заказ непосредственно в отделении Новой почты при получении.
               Дополнительно взимается комиссия перевозчика за услугу денежного перевода.
             </li>
             <li>
-              <strong>Предоплата на карту</strong> — перевод на банковскую карту
+              <strong>Предоплата на карту</strong>
+              перевод на банковскую карту
               после подтверждения заказа менеджером.
             </li>
           </ul>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="vazhlyva-informatsiia">
           <h2>Важная информация</h2>
           <p>
             При получении посылки рекомендуем проверить целостность упаковки
@@ -122,7 +142,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="vidmova-vid-posylky">
           <h2>Отказ от посылки</h2>
           <p>
             Вы имеете полное право отказаться от заказа на этапе получения
@@ -143,9 +163,9 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="kontakty">
           <h2>Контакты</h2>
-          <ul className={styles['delivery-contacts']}>
+          <ul className={styles.contacts}>
             <li>
               Телефон: <a href="tel:+380932054774">+380 (93) 205-47-74</a>,{' '}
               <a href="tel:+380634367991">+380 (63) 436-79-91</a>
@@ -161,7 +181,6 @@ export default function Content() {
             </li>
           </ul>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

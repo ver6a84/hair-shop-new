@@ -1,17 +1,30 @@
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Повернення та обмін товару | Перуки Тут',
   description: 'Умови повернення та обміну товару в інтернет-магазині перук Перуки Тут. Гарантія повернення, захист прав покупця, прозорі умови.',
 }
 
+export const page = {
+  eyebrow: 'Покупцям',
+  title: 'Повернення та обмін товару',
+  intro: 'Умови обміну та повернення товару відповідно до Закону України «Про захист прав споживачів».',
+  toc: [
+    { id: 'zahalni-umovy-povernennia', title: 'Загальні умови повернення' },
+    { id: 'vazhlyva-informatsiia-shchodo-peruk', title: 'Важлива інформація щодо перук' },
+    { id: 'vypadky-koly-povernennia-mozhlyve', title: 'Випадки, коли повернення можливе' },
+    { id: 'vidmova-vid-posylky-na-poshti', title: 'Відмова від посилки на пошті' },
+    { id: 'protses-povernennia', title: 'Процес повернення' },
+    { id: 'vytraty-na-povernennia', title: 'Витрати на повернення' },
+    { id: 'terminy-povernennia-koshtiv', title: 'Терміни повернення коштів' },
+    { id: 'kontakty', title: 'Контакти' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['return-page']} container`}>
-      <h1>Повернення та обмін товару</h1>
-
-      <div className={styles['return-content']}>
-        <section className={styles['return-section']}>
+    <>
+        <section id="zahalni-umovy-povernennia">
           <h2>Загальні умови повернення</h2>
           <p>
             Відповідно до Закону України «Про захист прав споживачів», покупець має право
@@ -26,9 +39,9 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vazhlyva-informatsiia-shchodo-peruk">
           <h2>Важлива інформація щодо перук</h2>
-          <p>
+          <p className={`${styles.callout} ${styles['callout-warning']}`}>
             Згідно з Постановою Кабінету Міністрів України №172 від 19 березня 1994 року, перуки
             належать до категорії товарів особистого користування. Це означає, що після розпакування
             та використання такі вироби <strong>не підлягають поверненню або обміну</strong>, якщо
@@ -42,22 +55,25 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vypadky-koly-povernennia-mozhlyve">
           <h2>Випадки, коли повернення можливе</h2>
           <p>
             Незалежно від категорії товару, ви маєте право на повернення або обмін у таких випадках:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Виявлено виробничий дефект</strong> — пошкодження, брак матеріалу або інші
+              <strong>Виявлено виробничий дефект</strong>
+              пошкодження, брак матеріалу або інші
               недоліки, які виникли не з вини покупця.
             </li>
             <li>
-              <strong>Надіслано інший товар</strong> — отриманий виріб не відповідає тому, що було
+              <strong>Надіслано інший товар</strong>
+              отриманий виріб не відповідає тому, що було
               замовлено (інша модель, колір або комплектація).
             </li>
             <li>
-              <strong>Невідповідність опису</strong> — характеристики товару суттєво відрізняються
+              <strong>Невідповідність опису</strong>
+              характеристики товару суттєво відрізняються
               від зазначених на сайті інтернет-магазину перук.
             </li>
           </ul>
@@ -66,7 +82,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vidmova-vid-posylky-na-poshti">
           <h2>Відмова від посилки на пошті</h2>
           <p>
             Якщо ви вирішили відмовитися від замовлення безпосередньо на відділенні пошти
@@ -79,7 +95,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="protses-povernennia">
           <h2>Процес повернення</h2>
           <p>Щоб оформити повернення або обмін товару, виконайте такі кроки:</p>
           <ol>
@@ -104,15 +120,17 @@ export default function Content() {
           </ol>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vytraty-na-povernennia">
           <h2>Витрати на повернення</h2>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Дефект або помилка магазину</strong> — усі витрати на доставку повернення
+              <strong>Дефект або помилка магазину</strong>
+              усі витрати на доставку повернення
               бере на себе магазин.
             </li>
             <li>
-              <strong>Відмова від посилки на пошті</strong> — витрати на доставку в обидві сторони
+              <strong>Відмова від посилки на пошті</strong>
+              витрати на доставку в обидві сторони
               покриває магазин.
             </li>
             <li>
@@ -122,7 +140,7 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="terminy-povernennia-koshtiv">
           <h2>Терміни повернення коштів</h2>
           <p>
             Повернення коштів здійснюється протягом <strong>3–7 робочих днів</strong> після
@@ -131,13 +149,13 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="kontakty">
           <h2>Контакти</h2>
           <p>
             Якщо у вас виникли питання щодо повернення товару або обміну, зв&apos;яжіться з нами
             будь-яким зручним способом:
           </p>
-          <ul className={styles['return-contacts']}>
+          <ul className={styles.contacts}>
             <li>
               Телефон: <a href="tel:+380932054774">+380 (93) 205-47-74</a>,{' '}
               <a href="tel:+380634367991">+380 (63) 436-79-91</a>
@@ -154,7 +172,6 @@ export default function Content() {
             ситуації.
           </p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

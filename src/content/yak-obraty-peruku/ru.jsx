@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Как выбрать парик: полный гайд для покупки онлайн | Перуки Тут',
@@ -29,13 +29,25 @@ export const faq = [
   },
 ]
 
+export const page = {
+  eyebrow: 'Гид покупателя',
+  title: 'Как выбрать парик: полный гайд для покупки онлайн',
+  intro: 'Натуральный или синтетический, длина, цвет и размер — всё, что стоит знать перед покупкой парика онлайн.',
+  toc: [
+    { id: 'naturalna-chy-syntetychna-peruka', title: 'Натуральный или синтетический парик?' },
+    { id: 'iak-obraty-dovzhynu-ta-formu', title: 'Как выбрать длину и форму' },
+    { id: 'iak-pidibraty-kolir-peruky', title: 'Как подобрать цвет парика' },
+    { id: 'rozmir-sitky-ta-posadka', title: 'Размер сетки и посадка' },
+    { id: 'na-shcho-zvernuty-uvahu-pry', title: 'На что обратить внимание при покупке онлайн' },
+    { id: 'dohliad-pislia-pokupky', title: 'Уход после покупки' },
+    { id: 'chasti-zapytannia', title: 'Частые вопросы' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['about-page']} container`}>
-      <h1>Как выбрать парик: полный гайд для покупки онлайн</h1>
-
-      <div className={styles['about-content']}>
-        <section className={styles['about-section']}>
+    <>
+        <section>
           <p>
             Выбор парика — это не просто покупка аксессуара. От правильного решения зависят
             комфорт ежедневного ношения, внешний вид и уверенность в себе. Если вы планируете{' '}
@@ -45,7 +57,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="naturalna-chy-syntetychna-peruka">
           <h2>Натуральный или синтетический парик?</h2>
           <p>Первое, с чего стоит начать, — определить тип волос.</p>
 
@@ -76,20 +88,23 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="iak-obraty-dovzhynu-ta-formu">
           <h2>Как выбрать длину и форму</h2>
           <p>Длина парика влияет на общий образ и удобство:</p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Короткий (до 20 см)</strong> — практичный, лёгкий, подходит для активного
+              <strong>Короткий (до 20 см)</strong>
+              практичный, лёгкий, подходит для активного
               образа жизни и летнего сезона.
             </li>
             <li>
-              <strong>Средний (21–30 см)</strong> — универсальный вариант, который подходит большинству
+              <strong>Средний (21–30 см)</strong>
+              универсальный вариант, который подходит большинству
               типов лица.
             </li>
             <li>
-              <strong>Длинный (31+ см)</strong> — элегантный образ, но требует больше ухода.
+              <strong>Длинный (31+ см)</strong>
+              элегантный образ, но требует больше ухода.
             </li>
           </ul>
           <p>
@@ -100,7 +115,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="iak-pidibraty-kolir-peruky">
           <h2>Как подобрать цвет парика</h2>
           <p>
             Цвет — один из важнейших критериев. Чтобы парик выглядел естественно, ориентируйтесь
@@ -115,7 +130,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="rozmir-sitky-ta-posadka">
           <h2>Размер сетки и посадка</h2>
           <p>
             Стандартный размер сетки (cap size) — <strong>54–58 см</strong> в обхвате. Чтобы
@@ -134,9 +149,9 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="na-shcho-zvernuty-uvahu-pry">
           <h2>На что обратить внимание при покупке онлайн</h2>
-          <ol>
+          <ol className={styles.cards}>
             <li>
               <strong>Фото и описание.</strong> Просматривайте снимки с разных ракурсов, обращайте
               внимание на тип крепления, густоту и структуру волос.
@@ -159,7 +174,7 @@ export default function Content() {
           </ol>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="dohliad-pislia-pokupky">
           <h2>Уход после покупки</h2>
           <p>
             Правильный уход продлевает срок службы парика. Синтетические модели мойте после
@@ -172,7 +187,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="chasti-zapytannia">
           <h2>Частые вопросы</h2>
 
           <h3>Какой парик лучше — натуральный или синтетический?</h3>
@@ -197,19 +212,18 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={`${styles['about-section']} ${styles['seo-cta']}`}>
+        <section id="hotovi-obraty-svoiu-peruku" className={styles.cta}>
           <h2>Готовы выбрать свой парик?</h2>
           <p>
             В «Перуки Тут» — более 7 лет опыта, широкий каталог натуральных и
             синтетических моделей и доставка по всей Украине.
           </p>
           <p>
-            <Link href="/products/wigs" className={styles['seo-cta-link']}>
+            <Link href="/products/wigs" className={styles['cta-link']}>
               Посмотреть каталог париков →
             </Link>
           </p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

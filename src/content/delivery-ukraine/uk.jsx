@@ -1,17 +1,29 @@
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Доставка перук по Україні | Перуки Тут',
   description: 'Умови доставки перук по Україні. Доставка Новою поштою за 1–3 дні. Оплата при отриманні. Інтернет-магазин перук Перуки Тут.',
 }
 
+export const page = {
+  eyebrow: 'Покупцям',
+  title: 'Доставка товару',
+  intro: 'Відправляємо Новою поштою по всій Україні, доставка займає 1–3 робочі дні. У Вінниці замовлення можна забрати самостійно.',
+  toc: [
+    { id: 'sposoby-dostavky', title: 'Способи доставки' },
+    { id: 'terminy-dostavky', title: 'Терміни доставки' },
+    { id: 'vartist-dostavky', title: 'Вартість доставки' },
+    { id: 'oplata', title: 'Оплата' },
+    { id: 'vazhlyva-informatsiia', title: 'Важлива інформація' },
+    { id: 'vidmova-vid-posylky', title: 'Відмова від посилки' },
+    { id: 'kontakty', title: 'Контакти' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['delivery-page']} container`}>
-      <h1>Доставка товару</h1>
-
-      <div className={styles['delivery-content']}>
-        <section className={styles['delivery-section']}>
+    <>
+        <section id="sposoby-dostavky">
           <h2>Способи доставки</h2>
           <p>
             Інтернет-магазин перук «Перуки Тут» здійснює доставку по всій території України.
@@ -38,19 +50,21 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="terminy-dostavky">
           <h2>Терміни доставки</h2>
           <p>
             Ми обробляємо замовлення максимально швидко, щоб ви отримали свою перуку
             в найкоротші терміни.
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Обробка замовлення</strong> — протягом 1 робочого дня з моменту
+              <strong>Обробка замовлення</strong>
+              протягом 1 робочого дня з моменту
               підтвердження.
             </li>
             <li>
-              <strong>Доставка по Україні</strong> — 1–3 робочі дні залежно від регіону
+              <strong>Доставка по Україні</strong>
+              1–3 робочі дні залежно від регіону
               та обраного способу доставки.
             </li>
           </ul>
@@ -60,27 +74,31 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="vartist-dostavky">
           <h2>Вартість доставки</h2>
           <p>
             Вартість доставки перук розраховується за тарифами перевізника «Нова пошта»
             та залежить від обраного способу отримання:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>У відділення Нової пошти</strong> — за тарифами Нової пошти
+              <strong>У відділення Нової пошти</strong>
+              за тарифами Нової пошти
               (орієнтовно від 70 грн).
             </li>
             <li>
-              <strong>У поштомат</strong> — за тарифами Нової пошти
+              <strong>У поштомат</strong>
+              за тарифами Нової пошти
               (орієнтовно від 45 грн).
             </li>
             <li>
-              <strong>Адресна кур&#39;єрська доставка</strong> — за тарифами Нової пошти
+              <strong>Адресна кур&#39;єрська доставка</strong>
+              за тарифами Нової пошти
               (орієнтовно від 100 грн).
             </li>
             <li>
-              <strong>Самовивіз з магазину</strong> — безкоштовно.
+              <strong>Самовивіз з магазину</strong>
+              безкоштовно.
             </li>
           </ul>
           <p>
@@ -89,25 +107,27 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="oplata">
           <h2>Оплата</h2>
           <p>
             Для вашої зручності ми пропонуємо кілька способів оплати замовлення:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Оплата при отриманні (накладений платіж)</strong> — оплачуєте
+              <strong>Оплата при отриманні (накладений платіж)</strong>
+              оплачуєте
               замовлення безпосередньо у відділенні Нової пошти під час отримання.
               Додатково стягується комісія перевізника за послугу грошового переказу.
             </li>
             <li>
-              <strong>Передоплата на картку</strong> — переказ на банківську картку
+              <strong>Передоплата на картку</strong>
+              переказ на банківську картку
               після підтвердження замовлення менеджером.
             </li>
           </ul>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="vazhlyva-informatsiia">
           <h2>Важлива інформація</h2>
           <p>
             Під час отримання посилки рекомендуємо перевірити цілісність упаковки
@@ -122,7 +142,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="vidmova-vid-posylky">
           <h2>Відмова від посилки</h2>
           <p>
             Ви маєте повне право відмовитися від замовлення на етапі отримання
@@ -143,9 +163,9 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['delivery-section']}>
+        <section id="kontakty">
           <h2>Контакти</h2>
-          <ul className={styles['delivery-contacts']}>
+          <ul className={styles.contacts}>
             <li>
               Телефон: <a href="tel:+380932054774">+380 (93) 205-47-74</a>,{' '}
               <a href="tel:+380634367991">+380 (63) 436-79-91</a>
@@ -161,7 +181,6 @@ export default function Content() {
             </li>
           </ul>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

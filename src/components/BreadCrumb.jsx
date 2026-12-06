@@ -6,18 +6,21 @@ import { getCategoryUrl } from '@/utils/urlBuilder'
 import UiIcon from './ui/UiIcon'
 import styles from './BreadCrumb.module.css'
 
-// Головна › Каталог › Категорія › Товар; the last item is the current page and is not a link
-export default function Breadcrumb({ categoryId, productName }) {
+// Головна › Каталог › Категорія › Товар; the last item is the current page and is not a link.
+// Pages outside the catalog pass their own `trail`: Головна › …trail
+export default function Breadcrumb({ categoryId, productName, items: trail }) {
   const { t } = useTranslation()
 
-  const items = [
-    { href: '/', label: t('breadcrumb.home') },
-    { href: '/products', label: t('breadcrumb.catalog') },
-  ]
-  if (categoryId) {
+  const items = trail
+    ? [{ href: '/', label: t('breadcrumb.home') }, ...trail]
+    : [
+        { href: '/', label: t('breadcrumb.home') },
+        { href: '/products', label: t('breadcrumb.catalog') },
+      ]
+  if (!trail && categoryId) {
     items.push({ href: getCategoryUrl(categoryId), label: t(`categories.${categoryId}`) || t('categories.fallback') })
   }
-  if (productName) {
+  if (!trail && productName) {
     items.push({ label: productName })
   }
 

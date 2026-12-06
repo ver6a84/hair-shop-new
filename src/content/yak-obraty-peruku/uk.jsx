@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Як обрати перуку: повний гайд для покупки онлайн | Перуки Тут',
@@ -29,13 +29,25 @@ export const faq = [
   },
 ]
 
+export const page = {
+  eyebrow: 'Гід покупця',
+  title: 'Як обрати перуку: повний гайд для покупки онлайн',
+  intro: 'Натуральна чи синтетична, довжина, колір і розмір — усе, що варто знати перед покупкою перуки онлайн.',
+  toc: [
+    { id: 'naturalna-chy-syntetychna-peruka', title: 'Натуральна чи синтетична перука?' },
+    { id: 'iak-obraty-dovzhynu-ta-formu', title: 'Як обрати довжину та форму' },
+    { id: 'iak-pidibraty-kolir-peruky', title: 'Як підібрати колір перуки' },
+    { id: 'rozmir-sitky-ta-posadka', title: 'Розмір сітки та посадка' },
+    { id: 'na-shcho-zvernuty-uvahu-pry', title: 'На що звернути увагу при покупці онлайн' },
+    { id: 'dohliad-pislia-pokupky', title: 'Догляд після покупки' },
+    { id: 'chasti-zapytannia', title: 'Часті запитання' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['about-page']} container`}>
-      <h1>Як обрати перуку: повний гайд для покупки онлайн</h1>
-
-      <div className={styles['about-content']}>
-        <section className={styles['about-section']}>
+    <>
+        <section>
           <p>
             Вибір перуки — це не просто покупка аксесуара. Від правильного рішення залежить
             комфорт щоденного носіння, зовнішній вигляд і впевненість у собі. Якщо ви плануєте{' '}
@@ -45,7 +57,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="naturalna-chy-syntetychna-peruka">
           <h2>Натуральна чи синтетична перука?</h2>
           <p>Перше, з чого варто почати — визначити тип волосся.</p>
 
@@ -76,20 +88,23 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="iak-obraty-dovzhynu-ta-formu">
           <h2>Як обрати довжину та форму</h2>
           <p>Довжина перуки впливає на загальний образ і зручність:</p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Коротка (до 20 см)</strong> — практична, легка, підходить для активного
+              <strong>Коротка (до 20 см)</strong>
+              практична, легка, підходить для активного
               способу життя та літнього сезону.
             </li>
             <li>
-              <strong>Середня (21–30 см)</strong> — універсальний варіант, що підходить більшості
+              <strong>Середня (21–30 см)</strong>
+              універсальний варіант, що підходить більшості
               типів обличчя.
             </li>
             <li>
-              <strong>Довга (31+ см)</strong> — елегантний образ, але потребує більше догляду.
+              <strong>Довга (31+ см)</strong>
+              елегантний образ, але потребує більше догляду.
             </li>
           </ul>
           <p>
@@ -100,7 +115,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="iak-pidibraty-kolir-peruky">
           <h2>Як підібрати колір перуки</h2>
           <p>
             Колір — один із найважливіших критеріїв. Щоб перука виглядала природно, орієнтуйтесь
@@ -115,7 +130,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="rozmir-sitky-ta-posadka">
           <h2>Розмір сітки та посадка</h2>
           <p>
             Стандартний розмір сітки (cap size) — <strong>54–58 см</strong> в обхваті. Щоб
@@ -134,9 +149,9 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="na-shcho-zvernuty-uvahu-pry">
           <h2>На що звернути увагу при покупці онлайн</h2>
-          <ol>
+          <ol className={styles.cards}>
             <li>
               <strong>Фото та опис.</strong> Переглядайте знімки з різних ракурсів, звертайте
               увагу на тип кріплення, густину та структуру волосся.
@@ -159,7 +174,7 @@ export default function Content() {
           </ol>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="dohliad-pislia-pokupky">
           <h2>Догляд після покупки</h2>
           <p>
             Правильний догляд продовжує термін служби перуки. Синтетичні моделі мийте після
@@ -172,7 +187,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="chasti-zapytannia">
           <h2>Часті запитання</h2>
 
           <h3>Яка перука краща — натуральна чи синтетична?</h3>
@@ -197,19 +212,18 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={`${styles['about-section']} ${styles['seo-cta']}`}>
+        <section id="hotovi-obraty-svoiu-peruku" className={styles.cta}>
           <h2>Готові обрати свою перуку?</h2>
           <p>
             У «Перуки Тут» — понад 7 років досвіду, широкий каталог натуральних та
             синтетичних моделей і доставка по всій Україні.
           </p>
           <p>
-            <Link href="/products/wigs" className={styles['seo-cta-link']}>
+            <Link href="/products/wigs" className={styles['cta-link']}>
               Переглянути каталог перук →
             </Link>
           </p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

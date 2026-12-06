@@ -1,17 +1,30 @@
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'Возврат и обмен товара | Перуки Тут',
   description: 'Условия возврата и обмена товара в интернет-магазине париков Перуки Тут. Гарантия возврата, защита прав покупателя, прозрачные условия.',
 }
 
+export const page = {
+  eyebrow: 'Покупателям',
+  title: 'Возврат и обмен товара',
+  intro: 'Условия обмена и возврата товара в соответствии с Законом Украины «О защите прав потребителей».',
+  toc: [
+    { id: 'zahalni-umovy-povernennia', title: 'Общие условия возврата' },
+    { id: 'vazhlyva-informatsiia-shchodo-peruk', title: 'Важная информация о париках' },
+    { id: 'vypadky-koly-povernennia-mozhlyve', title: 'Случаи, когда возврат возможен' },
+    { id: 'vidmova-vid-posylky-na-poshti', title: 'Отказ от посылки на почте' },
+    { id: 'protses-povernennia', title: 'Процесс возврата' },
+    { id: 'vytraty-na-povernennia', title: 'Расходы на возврат' },
+    { id: 'terminy-povernennia-koshtiv', title: 'Сроки возврата средств' },
+    { id: 'kontakty', title: 'Контакты' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['return-page']} container`}>
-      <h1>Возврат и обмен товара</h1>
-
-      <div className={styles['return-content']}>
-        <section className={styles['return-section']}>
+    <>
+        <section id="zahalni-umovy-povernennia">
           <h2>Общие условия возврата</h2>
           <p>
             В соответствии с Законом Украины «О защите прав потребителей», покупатель имеет право
@@ -26,9 +39,9 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vazhlyva-informatsiia-shchodo-peruk">
           <h2>Важная информация о париках</h2>
-          <p>
+          <p className={`${styles.callout} ${styles['callout-warning']}`}>
             Согласно Постановлению Кабинета Министров Украины №172 от 19 марта 1994 года, парики
             относятся к категории товаров личного пользования. Это означает, что после распаковки
             и использования такие изделия <strong>не подлежат возврату или обмену</strong>, если
@@ -42,22 +55,25 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vypadky-koly-povernennia-mozhlyve">
           <h2>Случаи, когда возврат возможен</h2>
           <p>
             Независимо от категории товара, вы имеете право на возврат или обмен в следующих случаях:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Обнаружен производственный дефект</strong> — повреждения, брак материала или другие
+              <strong>Обнаружен производственный дефект</strong>
+              повреждения, брак материала или другие
               недостатки, возникшие не по вине покупателя.
             </li>
             <li>
-              <strong>Отправлен другой товар</strong> — полученное изделие не соответствует тому, что было
+              <strong>Отправлен другой товар</strong>
+              полученное изделие не соответствует тому, что было
               заказано (другая модель, цвет или комплектация).
             </li>
             <li>
-              <strong>Несоответствие описанию</strong> — характеристики товара существенно отличаются
+              <strong>Несоответствие описанию</strong>
+              характеристики товара существенно отличаются
               от указанных на сайте интернет-магазина париков.
             </li>
           </ul>
@@ -66,7 +82,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vidmova-vid-posylky-na-poshti">
           <h2>Отказ от посылки на почте</h2>
           <p>
             Если вы решили отказаться от заказа непосредственно в отделении почты
@@ -79,7 +95,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="protses-povernennia">
           <h2>Процесс возврата</h2>
           <p>Чтобы оформить возврат или обмен товара, выполните следующие шаги:</p>
           <ol>
@@ -104,15 +120,17 @@ export default function Content() {
           </ol>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vytraty-na-povernennia">
           <h2>Расходы на возврат</h2>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Дефект или ошибка магазина</strong> — все расходы на доставку при возврате
+              <strong>Дефект или ошибка магазина</strong>
+              все расходы на доставку при возврате
               берёт на себя магазин.
             </li>
             <li>
-              <strong>Отказ от посылки на почте</strong> — расходы на доставку в обе стороны
+              <strong>Отказ от посылки на почте</strong>
+              расходы на доставку в обе стороны
               покрывает магазин.
             </li>
             <li>
@@ -122,7 +140,7 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="terminy-povernennia-koshtiv">
           <h2>Сроки возврата средств</h2>
           <p>
             Возврат средств осуществляется в течение <strong>3–7 рабочих дней</strong> после
@@ -131,13 +149,13 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="kontakty">
           <h2>Контакты</h2>
           <p>
             Если у вас возникли вопросы о возврате или обмене товара, свяжитесь с нами
             любым удобным способом:
           </p>
-          <ul className={styles['return-contacts']}>
+          <ul className={styles.contacts}>
             <li>
               Телефон: <a href="tel:+380932054774">+380 (93) 205-47-74</a>,{' '}
               <a href="tel:+380634367991">+380 (63) 436-79-91</a>
@@ -154,7 +172,6 @@ export default function Content() {
             ситуации.
           </p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

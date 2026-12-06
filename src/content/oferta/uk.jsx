@@ -1,18 +1,32 @@
 import Link from 'next/link'
-import styles from '@/styles/pages.module.css'
 
 export const meta = {
   title: 'Публічна оферта | Перуки Тут',
   description: 'Публічна оферта (договір купівлі-продажу) інтернет-магазину перук Перуки Тут: оформлення замовлення, ціни, оплата, доставка, повернення.',
 }
 
+export const page = {
+  eyebrow: 'Документи',
+  title: 'Публічна оферта',
+  intro: null,
+  toc: [
+    { id: 'storony-ta-zahalni-polozhennia', title: '1. Сторони та загальні положення' },
+    { id: 'predmet-dohovoru', title: '2. Предмет договору' },
+    { id: 'oformlennia-zamovlennia', title: '3. Оформлення замовлення' },
+    { id: 'tsiny-ta-oplata', title: '4. Ціни та оплата' },
+    { id: 'dostavka', title: '5. Доставка' },
+    { id: 'povernennia-ta-obmin', title: '6. Повернення та обмін' },
+    { id: 'prava-ta-oboviazky-storin', title: '7. Права та обов\'язки сторін' },
+    { id: 'vidpovidalnist-ta-vyrishennia-sporiv', title: '8. Відповідальність та вирішення спорів' },
+    { id: 'personalni-dani', title: '9. Персональні дані' },
+    { id: 'inshi-umovy', title: '10. Інші умови' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['return-page']} container`}>
-      <h1>Публічна оферта</h1>
-
-      <div className={styles['return-content']}>
-        <section className={styles['return-section']}>
+    <>
+        <section id="storony-ta-zahalni-polozhennia">
           <h2>1. Сторони та загальні положення</h2>
           <p>
             Цей документ є публічною офертою (пропозицією укласти договір купівлі-продажу) відповідно
@@ -35,7 +49,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="predmet-dohovoru">
           <h2>2. Предмет договору</h2>
           <p>
             Продавець передає у власність Покупця товари — перуки, хвостики, топери та аксесуари для
@@ -47,7 +61,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="oformlennia-zamovlennia">
           <h2>3. Оформлення замовлення</h2>
           <p>
             Покупець оформлює замовлення через кошик на Сайті, вказуючи ім&apos;я, телефон та адресу
@@ -57,7 +71,7 @@ export default function Content() {
           <p>Договір вважається укладеним з моменту підтвердження замовлення менеджером.</p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="tsiny-ta-oplata">
           <h2>4. Ціни та оплата</h2>
           <p>
             Ціни на Сайті вказані в гривнях. Ціна товару в підтвердженому замовленні не змінюється.
@@ -73,7 +87,7 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="dostavka">
           <h2>5. Доставка</h2>
           <p>
             Доставка здійснюється Новою поштою по всій Україні (у відділення, поштомат або кур&apos;єром)
@@ -88,7 +102,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="povernennia-ta-obmin">
           <h2>6. Повернення та обмін</h2>
           <p>
             Повернення та обмін здійснюються відповідно до Закону України «Про захист прав споживачів».
@@ -106,7 +120,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="prava-ta-oboviazky-storin">
           <h2>7. Права та обов&apos;язки сторін</h2>
           <p>Продавець зобов&apos;язується:</p>
           <ul>
@@ -121,7 +135,7 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="vidpovidalnist-ta-vyrishennia-sporiv">
           <h2>8. Відповідальність та вирішення спорів</h2>
           <p>
             Сторони несуть відповідальність відповідно до чинного законодавства України. Продавець не
@@ -133,7 +147,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="personalni-dani">
           <h2>9. Персональні дані</h2>
           <p>
             Продавець обробляє персональні дані Покупця лише для виконання замовлення, як описано в{' '}
@@ -141,14 +155,13 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['return-section']}>
+        <section id="inshi-umovy">
           <h2>10. Інші умови</h2>
           <p>
             Продавець може змінювати умови цієї оферти. Зміни не стосуються замовлень, підтверджених до
             їх публікації. Актуальна версія завжди доступна на цій сторінці.
           </p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

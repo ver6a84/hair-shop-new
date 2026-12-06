@@ -1,17 +1,26 @@
-import styles from '@/styles/pages.module.css'
+import styles from '@/components/info/Info.module.css'
 
 export const meta = {
   title: 'О нас - интернет-магазин париков Перуки Тут',
   description: 'Интернет-магазин париков «Перуки Тут» - качественные парики по Украине. Опыт работы более 7 лет. Доставка Новой почтой. Официальная деятельность, реальные контакты.',
 }
 
+export const page = {
+  eyebrow: 'О магазине',
+  title: 'О нас - кто мы',
+  intro: 'Магазин париков в Виннице с 2018 года: натуральные и синтетические парики, хвосты, топперы и аксессуары для волос с доставкой по всей Украине.',
+  toc: [
+    { id: 'nash-dosvid-ta-profesionalizm', title: 'Наш опыт и профессионализм' },
+    { id: 'nashi-harantii-iakosti', title: 'Наши гарантии качества' },
+    { id: 'dovira-ta-bezpeka', title: 'Доверие и безопасность' },
+    { id: 'iak-my-pratsiuiemo', title: 'Как мы работаем' },
+  ],
+}
+
 export default function Content() {
   return (
-    <div className={`${styles['about-page']} container`}>
-      <h1>О нас - кто мы</h1>
-
-      <div className={styles['about-content']}>
-        <section className={styles['about-section']}>
+    <>
+        <section>
           <p>
             <strong>«Перуки Тут»</strong> - это интернет-магазин париков, который работает на украинском
             рынке с 2018 года. Наша миссия - помочь каждому клиенту найти качественный парик, который
@@ -24,7 +33,7 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="nash-dosvid-ta-profesionalizm">
           <h2>Наш опыт и профессионализм</h2>
           <p>
             Более 7 лет мы специализируемся на продаже натуральных и синтетических париков,
@@ -47,19 +56,21 @@ export default function Content() {
           </ul>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="nashi-harantii-iakosti">
           <h2>Наши гарантии качества</h2>
           <p>
             Мы тщательно отбираем каждую позицию в нашем каталоге. Работаем только с
             поставщиками, которых проверили на собственном опыте.
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Отбор поставщиков</strong> - работаем с поставщиками, с которыми
+              <strong>Отбор поставщиков</strong>
+              работаем с поставщиками, с которыми
               сотрудничаем годами, и проверяем каждую новую партию.
             </li>
             <li>
-              <strong>Проверка качества</strong> - каждый парик проходит визуальный контроль перед
+              <strong>Проверка качества</strong>
+              каждый парик проходит визуальный контроль перед
               отправкой: проверяем структуру волокна, качество крепления, целостность сетки и
               соответствие заявленному цвету.
             </li>
@@ -70,13 +81,13 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="dovira-ta-bezpeka">
           <h2>Доверие и безопасность</h2>
           <p>
             Мы открыты и прозрачны в своей работе. Вы всегда можете связаться с нами
             любым удобным способом:
           </p>
-          <ul className={styles['about-contacts']}>
+          <ul className={styles.contacts}>
             <li>
               Телефон: <a href="tel:+380932054774">+380 (93) 205-47-74</a>,{' '}
               <a href="tel:+380634367991">+380 (63) 436-79-91</a>
@@ -110,27 +121,31 @@ export default function Content() {
           </p>
         </section>
 
-        <section className={styles['about-section']}>
+        <section id="iak-my-pratsiuiemo">
           <h2>Как мы работаем</h2>
           <p>
             Заказать качественные парики в нашем интернет-магазине просто:
           </p>
-          <ul>
+          <ul className={styles.cards}>
             <li>
-              <strong>Выберите товар</strong> - просмотрите каталог, воспользуйтесь фильтрами
+              <strong>Выберите товар</strong>
+              просмотрите каталог, воспользуйтесь фильтрами
               или обратитесь к нам за консультацией.
             </li>
             <li>
-              <strong>Оформите заказ</strong> - добавьте товар в корзину и оставьте контактные
+              <strong>Оформите заказ</strong>
+              добавьте товар в корзину и оставьте контактные
               данные. Менеджер свяжется с вами для подтверждения.
             </li>
             <li>
-              <strong>Получите доставку</strong> - отправляем Новой почтой по всей Украине.
+              <strong>Получите доставку</strong>
+              отправляем Новой почтой по всей Украине.
               Срок доставки - 1–3 рабочих дня. Также возможен самовывоз из нашего магазина
               в Виннице.
             </li>
             <li>
-              <strong>Поддержка после покупки</strong> - консультируем по уходу за париком,
+              <strong>Поддержка после покупки</strong>
+              консультируем по уходу за париком,
               помогаем с обменом или возвратом.
             </li>
           </ul>
@@ -138,7 +153,6 @@ export default function Content() {
             График работы: Вт–Вс с 9:00 до 15:30. Онлайн-заказы принимаем круглосуточно.
           </p>
         </section>
-      </div>
-    </div>
+    </>
   )
 }

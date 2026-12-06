@@ -15,6 +15,8 @@ Search the code for `TODO(redesign)` to find each place mentioned here.
 - Catalog (`/products/[slug]`): title and intro per category, length tabs for wigs, filters sidebar (on phones a panel that slides up), active filter chips, sorting, numbered pages, store block. 12 products per page.
 - `/products`: category cards from the home page
 - Product page: swipeable photos with thumbnails, colour picker, quantity, add to cart, online try-on, Telegram/Viber help, store, delivery/payment/return, description and specifications, reviews (new form and list), similar products, a buy bar on phones
+- Info pages on one layout (contents list, help and store cards, consultation banner): about (with the store map), delivery, return, care, how to choose, colour guide (cards with a filter by code or name), privacy, offer
+- Contacts (`/contact`): contact cards, "Написати нам" form, seller, social links, store with map; `/contact_us` shows the same form. The form sends the same EmailJS fields as before.
 - Cart (`/cart`) and checkout (`/checkout`): steps, item cards with quantity and colour name, summary, help card, confirmation with the order number and next steps. The order sent to the API is unchanged.
 
 ## Needs your action
@@ -65,7 +67,10 @@ Not built, because products do not have this information yet:
 - [ ] Delivery method choice with city and branch fields (or Nova Poshta search, needs their API key): now one address field.
 - [ ] Online payment, payment in parts, free delivery threshold, "do not call me": not offered by the shop.
 
-## Next pages to redesign
+## Texts to check
 
-Care guide has a Stitch screen; the info pages (about, contacts, delivery, return, how to choose, colours, legal) are being designed in Stitch.
-They still use the old styles (`variables.css`, `pages.module.css`) but already get the new header, footer, fonts and product card.
+- [ ] "Як обрати перуку", FAQ "Чи можна повернути перуку, якщо вона не підійшла?" answers "Так…", but the return page says worn wigs of proper quality are not returnable (КМУ №172). Make them agree (both locales, and the `faq` list used for Google).
+
+## Clean-up
+
+- [ ] `src/styles/pages.module.css` and `variables.css` are no longer used by the redesigned pages; remove what is left unused.
