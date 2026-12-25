@@ -620,3 +620,71 @@
   font-weight: 700;
   color: var(--c-primary);
 }
+
+/* ---------- product inside an article ---------- */
+
+.product {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem;
+  border-radius: var(--r-md);
+  background: var(--c-surface-lowest);
+  box-shadow: var(--sh-sm);
+}
+
+@media (min-width: 640px) {
+  .product {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+  }
+}
+
+.product img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--r-md);
+}
+
+.prose .product-name {
+  margin: 0.75rem 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  color: var(--c-text-primary);
+}
+
+.product dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--c-border-hairline);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.product dt {
+  color: var(--c-text-muted);
+}
+
+.product dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.prose .product-price {
+  margin: 1rem 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--c-text-primary);
+}
+
+.prose a.product-button {
+  color: var(--c-on-primary);
+  text-decoration: none;
+}

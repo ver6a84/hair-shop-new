@@ -68,9 +68,11 @@ export default function CartPage() {
                       <div className={styles['item-top']}>
                         <div>
                           <Link href={href} className={styles['item-name']}>{name}</Link>
-                          <p className={styles['item-meta']}>
-                            {t('order.color', { color: colorName ? `${colorName} (${item.color})` : item.color })}
-                          </p>
+                          {item.color && (
+                            <p className={styles['item-meta']}>
+                              {t('order.color', { color: colorName ? `${colorName} (${item.color})` : item.color })}
+                            </p>
+                          )}
                           <p className={styles['item-meta']}>{t('order.article', { article: item.article })}</p>
                         </div>
                         <button

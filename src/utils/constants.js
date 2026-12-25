@@ -104,6 +104,7 @@ export const ROUTES = {
   CARE: '/care',
   COLORS: '/colors',
   HOW_TO_CHOOSE: '/yak-obraty-peruku',
+  SHINE_SPRAY: '/sprey-dlya-blysku-shtuchnoho-volossya',
   FAVORITES: '/favorites',
   SEARCH: '/search',
   PRIVACY: '/privacy',
@@ -114,6 +115,9 @@ export const SERVICE_ID = 'service_j7qrtug'
 export const TEMPLATE_ID_CONTACT_US = 'template_suxpbsw'
 export const TEMPLATE_ID_ORDER = 'template_hs606rg'
 export const PUBLIC_KEY = 'b2mz7W1o1e4LwrwL3'
+
+// the product the shine spray article is about
+export const SHINE_SPRAY_ID = '1217a0aa-0427-409c-979f-329691f5e538'
 
 export const LIDER_IDS = [
   '306085fd-19a0-4c70-99f7-918c59ecc535',

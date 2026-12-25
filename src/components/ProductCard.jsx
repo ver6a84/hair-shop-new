@@ -35,6 +35,8 @@ export default function ProductCard({ product, className = '' }) {
 
   const productName = getLocalizedField(product, 'display_name', locale)
   const colorName = (variant) => getLocalizedField(variant, 'color_display_name', locale) || variant.color
+  // products without colours (accessories) keep an empty row, so the cards stay aligned
+  const hasColors = variants.some((variant) => variant.color)
   const productPath = `/products/${CATEGORIES_URLS[product.category] || 'wigs'}/${product.id}`
   const favorite = isFavorite(product.id)
   const tag = HAIR_TYPE_TAG[product.type]
@@ -105,11 +107,11 @@ export default function ProductCard({ product, className = '' }) {
             <div
               ref={swatchRow.ref}
               className={styles.swatches}
-              style={{ gap: `${swatchRow.gap}px` }}
+              style={{ gap: `${swatchRow.gap}px`, minHeight: 48 }}
               role="group"
               aria-label={t('products.colors')}
             >
-              {variants.map((variant, index) => (
+              {hasColors && variants.map((variant, index) => (
                 <button
                   key={variant.id}
                   type="button"

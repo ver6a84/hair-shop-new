@@ -14,12 +14,14 @@ const GOOGLE_CATEGORY = {
   [PRODUCT_CATEGORIES.WIGS]: '181', // Apparel & Accessories > Clothing Accessories > Hair Accessories > Wigs
   [PRODUCT_CATEGORIES.TAILS]: '4057', // ... > Hair Accessories > Hair Extensions
   [PRODUCT_CATEGORIES.TOPPERS]: '4057',
+  [PRODUCT_CATEGORIES.ACCESSORIES]: '486', // Health & Beauty > Personal Care > Hair Care
 }
 
 const PRODUCT_TYPE = {
   [PRODUCT_CATEGORIES.WIGS]: 'Перуки',
   [PRODUCT_CATEGORIES.TAILS]: 'Хвостики',
   [PRODUCT_CATEGORIES.TOPPERS]: 'Топери',
+  [PRODUCT_CATEGORIES.ACCESSORIES]: 'Аксесуари',
 }
 
 const MATERIAL = {

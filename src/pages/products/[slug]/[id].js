@@ -15,13 +15,16 @@ import { getImageUrlByKey } from '@/api/images'
 import { useCart, useFavorites } from '@/context'
 import { useTranslation } from '@/hooks/useTranslation'
 import useProductReviews from '@/hooks/useProductReviews'
-import { CATEGORIES_URLS, CONTACTS, HAIR_LENGTHS, PRODUCT_CATEGORIES, ROUTES } from '@/utils/constants'
+import { CATEGORIES_URLS, CONTACTS, HAIR_LENGTHS, PRODUCT_CATEGORIES, ROUTES, SHINE_SPRAY_ID } from '@/utils/constants'
 import { formatPrice } from '@/utils/format'
 import { getLocalizedField, getLocalizedUrl, hasRuTranslation } from '@/utils/i18n'
 import styles from '@/components/product/Product.module.css'
 
+// no length (accessories) means no length group: null would otherwise compare as 0 and match SHORT
 const lengthKeyOf = (length) =>
-  Object.keys(HAIR_LENGTHS).find((key) => length >= HAIR_LENGTHS[key][0] && length <= HAIR_LENGTHS[key][1]) || null
+  length
+    ? Object.keys(HAIR_LENGTHS).find((key) => length >= HAIR_LENGTHS[key][0] && length <= HAIR_LENGTHS[key][1]) || null
+    : null
 
 export async function getServerSideProps(context) {
   const { id } = context.params
@@ -73,6 +76,10 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
   const available = Boolean(currentVariant.availability)
   const favorite = isFavorite(product.id)
   const isWig = product.category === PRODUCT_CATEGORIES.WIGS
+  // accessories have their own properties instead of hair type and length, and usually no colour
+  const isAccessory = product.category === PRODUCT_CATEGORIES.ACCESSORIES
+  const attributes = product.attributes || []
+  const showColor = product.variants.some((variant) => variant.color)
   const lengthKey = lengthKeyOf(product.length)
   const availableColors = product.variants.filter((v) => v.availability).length
 
@@ -175,10 +182,11 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
   const specs = [
     [t('productPage.specs.article'), product.article],
     [t('productPage.specs.category'), t(`categories.${product.category}`)],
-    [t('productPage.specs.type'), t(`hairTypes.${product.type}`)],
-    [t('productPage.specs.length'), lengthLabel],
-    [t('productPage.specs.color'), colorLabel(currentVariant)],
-    product.variants.length > 1 && [t('productPage.specs.colors'), t('productPage.colorsCount', { count: availableColors })],
+    !isAccessory && [t('productPage.specs.type'), t(`hairTypes.${product.type}`)],
+    !isAccessory && [t('productPage.specs.length'), lengthLabel],
+    showColor && [t('productPage.specs.color'), colorLabel(currentVariant)],
+    showColor && product.variants.length > 1 && [t('productPage.specs.colors'), t('productPage.colorsCount', { count: availableColors })],
+    ...attributes.map((item) => [getLocalizedField(item, 'label', locale), getLocalizedField(item, 'value', locale)]),
     [t('productPage.specs.availability'), available ? t('productPage.inStock') : t('productPage.outOfStock')],
   ].filter(Boolean)
 
@@ -202,12 +210,14 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
             <ProductGallery
               key={currentVariant.id}
               images={currentVariant.images}
-              alt={`${productName} — ${colorName(currentVariant)}`}
+              alt={showColor ? `${productName} — ${colorName(currentVariant)}` : productName}
               overlay={
                 <>
-                  <span className={`ds-tag ${product.type === 1 ? 'ds-tag--natural' : 'ds-tag--synthetic'} ${styles['gallery-tag']}`}>
-                    {t(`hairTypes.${product.type}`)}
-                  </span>
+                  {!isAccessory && (
+                    <span className={`ds-tag ${product.type === 1 ? 'ds-tag--natural' : 'ds-tag--synthetic'} ${styles['gallery-tag']}`}>
+                      {t(`hairTypes.${product.type}`)}
+                    </span>
+                  )}
                   <button
                     type="button"
                     className={`${styles['gallery-favorite']} ${favorite ? styles['favorite-active'] : ''}`}
@@ -244,7 +254,7 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
 
             <p className={styles.price}>{price}</p>
 
-            {product.variants.length > 0 && (
+            {showColor && product.variants.length > 0 && (
               <div className={styles.option}>
                 <p className={styles['option-label']}>
                   {t('productPage.color')}: <strong>{colorLabel(currentVariant)}</strong>
@@ -272,10 +282,12 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
               </div>
             )}
 
-            <ul className={styles.facts}>
-              <li><span>{t('productPage.specs.type')}</span>{t(`hairTypes.${product.type}`)}</li>
-              <li><span>{t('productPage.specs.length')}</span>{lengthLabel}</li>
-            </ul>
+            {!isAccessory && (
+              <ul className={styles.facts}>
+                <li><span>{t('productPage.specs.type')}</span>{t(`hairTypes.${product.type}`)}</li>
+                <li><span>{t('productPage.specs.length')}</span>{lengthLabel}</li>
+              </ul>
+            )}
 
             <div className={styles.buy} ref={buyRef}>
               <div className={styles.quantity} role="group" aria-label={t('productPage.quantity')}>
@@ -368,7 +380,14 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
         <section className={styles.details} aria-labelledby="details-title">
           <h2 id="details-title" className="t-headline-lg">{t('productPage.details')}</h2>
           <div className={styles['details-grid']}>
-            {productDescription && <p className={styles.description}>{productDescription}</p>}
+            <div>
+              {productDescription && <p className={styles.description}>{productDescription}</p>}
+              {product.id === SHINE_SPRAY_ID && (
+                <p className={styles['guide-link']}>
+                  <Link href={ROUTES.SHINE_SPRAY}>{t('productPage.shineGuide')}</Link>
+                </p>
+              )}
+            </div>
             <dl className={styles.specs}>
               {specs.map(([label, value]) => (
                 <div key={label}>
@@ -411,7 +430,7 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
       <div className={`${styles['sticky-bar']} ${showStickyBar ? styles['sticky-bar-visible'] : ''}`} inert={!showStickyBar}>
         <div>
           <p className={styles['sticky-price']}>{price}</p>
-          <p className={styles['sticky-color']}>{colorName(currentVariant)}</p>
+          {showColor && <p className={styles['sticky-color']}>{colorName(currentVariant)}</p>}
         </div>
         <button type="button" className="btn btn-primary" onClick={handleAddToCart} disabled={!available}>
           <UiIcon name={status === 'success' ? 'check' : 'bag'} size={20} />

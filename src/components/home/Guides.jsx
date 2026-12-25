@@ -7,6 +7,7 @@ import styles from './Home.module.css'
 const GUIDES = [
   { key: 'care', href: ROUTES.CARE, image: '/care.webp', width: 768, height: 512, alt: 'home.careAlt' },
   { key: 'colors', href: ROUTES.COLORS, image: '/WigsColors.webp', width: 1536, height: 1024, alt: 'home.colorsAlt' },
+  { key: 'shine', href: ROUTES.SHINE_SPRAY, image: '/shine-spray.webp', width: 768, height: 1024, alt: 'home.shineAlt' },
 ]
 
 export default function Guides() {

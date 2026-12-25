@@ -86,7 +86,7 @@ export default function CheckoutPage() {
             <OrderItemImage image={item.image} width={56} height={72} className={styles['mini-image']} />
             <div>
               <p className={styles['mini-name']}>{getLocalizedField(item, 'name', locale)}</p>
-              <p className={styles['item-meta']}>{t('order.color', { color: colorName || item.color })} · {item.quantity} × {money(item.price)}</p>
+              <p className={styles['item-meta']}>{item.color && `${t('order.color', { color: colorName || item.color })} · `}{item.quantity} × {money(item.price)}</p>
             </div>
             <strong>{money(item.price * item.quantity)}</strong>
           </li>

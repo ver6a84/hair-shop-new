@@ -668,6 +668,17 @@
   white-space: pre-line;
 }
 
+.guide-link {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.guide-link a {
+  color: var(--c-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .specs {
   overflow: hidden;
   border-radius: var(--r-md);

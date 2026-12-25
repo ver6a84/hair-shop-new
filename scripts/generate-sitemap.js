@@ -5,7 +5,8 @@ import path from 'path';
 const PRODUCT_CATEGORIES = {
   WIGS: 1,
   TAILS: 2,
-  TOPPERS: 3
+  TOPPERS: 3,
+  ACCESSORIES: 4
 };
 
 const baseUrl = 'https://api.perukytyt.com/v1'
@@ -13,7 +14,8 @@ const baseUrl = 'https://api.perukytyt.com/v1'
 const CATEGORIES_URLS = {
   [PRODUCT_CATEGORIES.WIGS]: 'wigs',
   [PRODUCT_CATEGORIES.TAILS]: 'tails',
-  [PRODUCT_CATEGORIES.TOPPERS]: 'toppers'
+  [PRODUCT_CATEGORIES.TOPPERS]: 'toppers',
+  [PRODUCT_CATEGORIES.ACCESSORIES]: 'accessories'
 };
 
 const ROUTES = {
@@ -27,6 +29,7 @@ const ROUTES = {
   CARE: '/care',
   COLORS: '/colors',
   HOW_TO_CHOOSE: '/yak-obraty-peruku',
+  SHINE_SPRAY: '/sprey-dlya-blysku-shtuchnoho-volossya',
   PRIVACY: '/privacy',
   OFERTA: '/oferta'
 }
