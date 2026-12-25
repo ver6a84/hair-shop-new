@@ -70,6 +70,7 @@ const uk = {
     cart: 'Кошик',
   },
   footer: {
+    saveOnWigs: 'Як купити перуку дешевше',
     questions: 'Виникли запитання?',
     writeUsBefore: 'Ви можете',
     writeUsLink: 'написати нам',

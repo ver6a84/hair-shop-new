@@ -183,7 +183,8 @@ export default function Content() {
           </p>
           <p>
             Подробные инструкции — на странице{' '}
-            <Link href="/care">уход за париками</Link>.
+            <Link href="/care">уход за париками</Link>. А о ценах, промокодах и скидках читайте в статье{' '}
+            <Link href="/yak-kupyty-peruku-deshevshe">как купить парик дешевле</Link>.
           </p>
         </section>
 

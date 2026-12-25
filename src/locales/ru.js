@@ -70,6 +70,7 @@ const ru = {
     cart: 'Корзина',
   },
   footer: {
+    saveOnWigs: 'Как купить парик дешевле',
     questions: 'Остались вопросы?',
     writeUsBefore: 'Вы можете',
     writeUsLink: 'написать нам',

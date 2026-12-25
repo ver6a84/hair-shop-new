@@ -479,6 +479,13 @@
   background: var(--c-primary-hover, var(--c-primary));
 }
 
+.prose .photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;

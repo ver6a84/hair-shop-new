@@ -15,6 +15,7 @@ const PRODUCT_LINKS = [
 
 const HELP_LINKS = [
   { href: ROUTES.HOW_TO_CHOOSE, key: 'howToChoose' },
+  { href: ROUTES.SAVE_ON_WIGS, key: 'saveOnWigs' },
   { href: ROUTES.DELIVERY, key: 'delivery' },
   { href: ROUTES.RETURN, key: 'return' },
   { href: ROUTES.OFERTA, key: 'oferta' },

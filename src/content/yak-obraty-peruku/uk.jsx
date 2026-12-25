@@ -183,7 +183,8 @@ export default function Content() {
           </p>
           <p>
             Детальні інструкції — на сторінці{' '}
-            <Link href="/care">догляд за перуками</Link>.
+            <Link href="/care">догляд за перуками</Link>. А про ціни, промокоди та знижки читайте в статті{' '}
+            <Link href="/yak-kupyty-peruku-deshevshe">як купити перуку дешевше</Link>.
           </p>
         </section>
 
