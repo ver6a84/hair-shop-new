@@ -321,6 +321,13 @@
 
 /* ---------- misc ---------- */
 
+/* the full price next to a discounted one */
+.price-old {
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--c-text-muted);
+}
+
 .ds-tag {
   display: inline-flex;
   align-items: center;

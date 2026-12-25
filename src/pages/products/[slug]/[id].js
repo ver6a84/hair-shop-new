@@ -16,7 +16,7 @@ import { useCart, useFavorites } from '@/context'
 import { useTranslation } from '@/hooks/useTranslation'
 import useProductReviews from '@/hooks/useProductReviews'
 import { CATEGORIES_URLS, CONTACTS, HAIR_LENGTHS, PRODUCT_CATEGORIES, ROUTES, SHINE_SPRAY_ID } from '@/utils/constants'
-import { formatPrice } from '@/utils/format'
+import Price from '@/components/Price'
 import { getLocalizedField, getLocalizedUrl, hasRuTranslation } from '@/utils/i18n'
 import styles from '@/components/product/Product.module.css'
 
@@ -176,7 +176,7 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
     },
   }
 
-  const price = `${formatPrice(currentVariant.price)} ${t('currency')}`
+  const price = <Price value={currentVariant.price} />
   const buyLabel = available ? t('productPage.addToCart') : t('productPage.outOfStock')
 
   const specs = [

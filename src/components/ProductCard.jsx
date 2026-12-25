@@ -7,6 +7,7 @@ import { getImageUrlByKey } from '@/api/images'
 import { CATEGORIES_URLS, FEATURES } from '@/utils/constants'
 import { getLocalizedField } from '@/utils/i18n'
 import { formatPrice } from '@/utils/format'
+import { useDiscount } from '@/hooks/useDiscount'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useCart, useFavorites } from '@/context'
 import { useSwatchRow } from '@/hooks/useSwatchRow'
@@ -20,6 +21,7 @@ export default function ProductCard({ product, className = '' }) {
   const [isAdded, setIsAdded] = useState(false)
   const { t, locale } = useTranslation()
   const { addToCart } = useCart()
+  const { promo, discounted } = useDiscount()
   const { isFavorite, toggleFavorite } = useFavorites()
   const swatchRow = useSwatchRow(product.variants?.length || 0)
 
@@ -144,9 +146,17 @@ export default function ProductCard({ product, className = '' }) {
 
         <div className={styles.footer}>
           <div className={styles.price}>
-            <span className={styles['price-label']}>{t('products.price')}</span>
+            {/* the old price takes the place of the label, so the card keeps its height */}
+            {promo ? (
+              <s className={styles['price-before']}>
+                <span className="visually-hidden">{t('discount.oldPrice')} </span>
+                {formatPrice(selected.price)} {t('currency')}
+              </s>
+            ) : (
+              <span className={styles['price-label']}>{t('products.price')}</span>
+            )}
             <span className={styles['price-value']}>
-              {formatPrice(selected.price)} {t('currency')}
+              {formatPrice(discounted(selected.price))} {t('currency')}
             </span>
           </div>
           <button

@@ -2,11 +2,13 @@
 
 import { createContext, useContext } from 'react'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
+import { useDiscount } from '@/hooks/useDiscount'
 
 const CartContext = createContext()
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems, isReady] = useLocalStorage('cart', [])
+  const { discounted } = useDiscount()
 
   const addToCart = (productData) => {
     const {
@@ -61,12 +63,24 @@ export function CartProvider({ children }) {
     setCartItems([])
   }
 
-  const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  // current full prices from the server; null means the variant is no longer sold
+  const syncPrices = (items) => {
+    const prices = new Map(items.map((item) => [item.variant_id, item.price]))
+    setCartItems(cartItems
+      .filter((item) => prices.get(item.variantId) !== null)
+      .map((item) => ({ ...item, price: prices.get(item.variantId) ?? item.price })))
+  }
+
+  // items keep the full price; the discount is applied to one piece, exactly as the server does
+  const fullTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const total = cartItems.reduce((sum, item) => sum + discounted(item.price) * item.quantity, 0)
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0)
 
   const value = {
     cartItems,
     total,
+    fullTotal,
+    syncPrices,
     itemCount,
     isReady,
     addToCart,

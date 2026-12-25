@@ -3,6 +3,7 @@ import Products from '@/components/Products'
 import CanonicalLink from '@/components/CanonicalLink'
 import { getProducts } from '@/api/index'
 import { PRODUCT_CATEGORIES, CATEGORY_ID_BY_URL } from '@/utils/constants'
+import { PROMO_COOKIE, parsePromo, toFullPriceRange } from '@/utils/discount'
 import { useTranslation } from '@/hooks/useTranslation'
 
 // divides evenly into the 2- and 3-column grids
@@ -15,7 +16,10 @@ export async function getServerSideProps(context) {
   const selectedCategory = CATEGORY_ID_BY_URL[slug] || PRODUCT_CATEGORIES.WIGS
   const page = Math.max(1, Number(query.page) || 1)
 
-  const { items, totalPages, totalProducts } = await getProducts({ ...query, category: selectedCategory, page, limit: PAGE_SIZE })
+  const hasDiscount = parsePromo(query.promo) || parsePromo(context.req.cookies[PROMO_COOKIE])
+  const priceRange = hasDiscount ? toFullPriceRange(query) : {}
+
+  const { items, totalPages, totalProducts } = await getProducts({ ...query, ...priceRange, category: selectedCategory, page, limit: PAGE_SIZE })
 
   return {
     props: {

@@ -11,6 +11,9 @@ import OrderItemImage from '@/components/order/OrderItemImage'
 import { useCart } from '@/context/CartContext'
 import { useTranslation } from '@/hooks/useTranslation'
 import { CONTACTS, ROUTES } from '@/utils/constants'
+import Price from '@/components/Price'
+import { useDiscount } from '@/hooks/useDiscount'
+import { PROMO_DISCOUNT_PERCENT } from '@/utils/discount'
 import { formatPrice } from '@/utils/format'
 import { getLocalizedField } from '@/utils/i18n'
 import styles from '@/components/order/Order.module.css'
@@ -19,8 +22,9 @@ const API_URL = 'https://api.perukytyt.com/api/checkout'
 const FORM_ID = 'checkout-form'
 
 export default function CheckoutPage() {
-  const { cartItems, total, itemCount, isReady, clearCart } = useCart()
+  const { cartItems, total, fullTotal, syncPrices, itemCount, isReady, clearCart } = useCart()
   const { t, locale } = useTranslation()
+  const { promo, discounted } = useDiscount()
   const money = (value) => `${formatPrice(value)} ${t('currency')}`
 
   const [isSending, setIsSending] = useState(false)
@@ -32,13 +36,14 @@ export default function CheckoutPage() {
     if (isSending) return
 
     const form = e.target
-    // the same payload as before the redesign
+    // the server prices the order itself: full prices are sent only to notice that they have changed
     const payload = {
       name: form.user_name.value.trim(),
       phone: form.user_phone.value.trim(),
       email: form.user_email.value.trim(),
       address: form.user_address.value.trim(),
       product_list: cartItems.map((item) => ({
+        variant_id: item.variantId,
         name: item.name,
         article: item.article,
         color: item.color,
@@ -46,6 +51,7 @@ export default function CheckoutPage() {
         price: item.price,
       })),
       notes: form.user_notes.value.trim(),
+      promo,
     }
 
     setIsSending(true)
@@ -57,6 +63,12 @@ export default function CheckoutPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
+      if (res.status === 409) {
+        const { items } = await res.json()
+        syncPrices(items)
+        setError(t('checkout.pricesChanged'))
+        return
+      }
       if (!res.ok) throw new Error(`checkout: ${res.status}`)
       const data = await res.json().catch(() => ({}))
 
@@ -65,7 +77,7 @@ export default function CheckoutPage() {
         ...payload,
         id: data.orderId || null,
         items: cartItems.map((item) => ({ ...item })),
-        total,
+        total: data.total ?? total,
       })
       clearCart()
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -86,9 +98,9 @@ export default function CheckoutPage() {
             <OrderItemImage image={item.image} width={56} height={72} className={styles['mini-image']} />
             <div>
               <p className={styles['mini-name']}>{getLocalizedField(item, 'name', locale)}</p>
-              <p className={styles['item-meta']}>{item.color && `${t('order.color', { color: colorName || item.color })} · `}{item.quantity} × {money(item.price)}</p>
+              <p className={styles['item-meta']}>{item.color && `${t('order.color', { color: colorName || item.color })} · `}{item.quantity} × {money(discounted(item.price))}</p>
             </div>
-            <strong>{money(item.price * item.quantity)}</strong>
+            <strong><Price value={item.price} quantity={item.quantity} /></strong>
           </li>
         )
       })}
@@ -254,8 +266,14 @@ export default function CheckoutPage() {
                 <dl className={styles.totals}>
                   <div>
                     <dt>{t('order.subtotal')} ({itemCount})</dt>
-                    <dd>{money(total)}</dd>
+                    <dd>{money(fullTotal)}</dd>
                   </div>
+                  {promo && (
+                    <div>
+                      <dt>{t('discount.label', { percent: PROMO_DISCOUNT_PERCENT })}</dt>
+                      <dd>−{money(fullTotal - total)}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>{t('order.delivery')}</dt>
                     <dd className={styles.muted}>{t('order.deliveryValue')}</dd>

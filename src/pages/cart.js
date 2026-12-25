@@ -10,14 +10,18 @@ import OrderItemImage from '@/components/order/OrderItemImage'
 import { useCart } from '@/context/CartContext'
 import { useTranslation } from '@/hooks/useTranslation'
 import { CATEGORIES_URLS, CONTACTS, ROUTES } from '@/utils/constants'
+import Price from '@/components/Price'
+import { useDiscount } from '@/hooks/useDiscount'
+import { PROMO_DISCOUNT_PERCENT } from '@/utils/discount'
 import { formatPrice } from '@/utils/format'
 import { getLocalizedField } from '@/utils/i18n'
 import styles from '@/components/order/Order.module.css'
 
 // TODO(redesign): promo codes are hidden until they are fixed — see REDESIGN_TODO.md
 export default function CartPage() {
-  const { cartItems, total, itemCount, isReady, removeFromCart, updateQuantity } = useCart()
+  const { cartItems, total, fullTotal, itemCount, isReady, removeFromCart, updateQuantity } = useCart()
   const { t, locale } = useTranslation()
+  const { promo, discounted } = useDiscount()
   const money = (value) => `${formatPrice(value)} ${t('currency')}`
 
   return (
@@ -96,8 +100,8 @@ export default function CartPage() {
                           </button>
                         </div>
                         <div className={styles['item-price']}>
-                          <strong>{money(item.price * item.quantity)}</strong>
-                          {item.quantity > 1 && <span>{t('order.perItem', { price: formatPrice(item.price) })}</span>}
+                          <strong><Price value={item.price} quantity={item.quantity} /></strong>
+                          {item.quantity > 1 && <span>{t('order.perItem', { price: formatPrice(discounted(item.price)) })}</span>}
                         </div>
                       </div>
                     </div>
@@ -112,8 +116,14 @@ export default function CartPage() {
                 <dl className={styles.totals}>
                   <div>
                     <dt>{t('order.subtotal')} ({itemCount})</dt>
-                    <dd>{money(total)}</dd>
+                    <dd>{money(fullTotal)}</dd>
                   </div>
+                  {promo && (
+                    <div>
+                      <dt>{t('discount.label', { percent: PROMO_DISCOUNT_PERCENT })}</dt>
+                      <dd>−{money(fullTotal - total)}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>{t('order.delivery')}</dt>
                     <dd className={styles.muted}>{t('order.deliveryValue')}</dd>

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getImageUrlByKey } from '@/api/images'
 import { useTranslation } from '@/hooks/useTranslation'
-import { formatPrice } from '@/utils/format'
+import Price from '@/components/Price'
 import { getLocalizedField } from '@/utils/i18n'
 import styles from './Info.module.css'
 
@@ -10,7 +10,7 @@ const MAX_PROPERTIES = 6
 // a shop product inside an article; the price and properties come from the shop.
 // renders nothing when the product could not be loaded, so the article still works
 export default function ArticleProduct({ product, href, tag, buttonLabel }) {
-  const { t, locale } = useTranslation()
+  const { locale } = useTranslation()
   const variant = product?.variants?.[0]
   if (!variant) return null
 
@@ -36,7 +36,7 @@ export default function ArticleProduct({ product, href, tag, buttonLabel }) {
             </div>
           ))}
         </dl>
-        <p className={styles['product-price']}>{formatPrice(variant.price)} {t('currency')}</p>
+        <p className={styles['product-price']}><Price value={variant.price} /></p>
         <Link href={href} className={`btn btn-primary ${styles['product-button']}`}>{buttonLabel}</Link>
       </div>
     </div>

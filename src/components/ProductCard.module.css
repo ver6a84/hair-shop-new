@@ -281,6 +281,13 @@
   color: var(--c-text-muted);
 }
 
+.price-before {
+  font-size: 13px;
+  line-height: 14px;
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
 .price-value {
   font-size: 17px;
   line-height: 22px;
