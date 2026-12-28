@@ -2,16 +2,15 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { getProduct } from '@/api'
 import { getImageUrlByKey } from '@/api/images'
 
-const MODEL = '@cf/black-forest-labs/flux-2-klein-4b'
+const MODEL = 'gemini-nano-banana-3'
+const API_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions'
+const API_REVISION = '2026-05-20'
+const API_TIMEOUT_MS = 60_000
 
-// flux.2 rejects reference images with an edge of 512px or more
-const WIG_WIDTH = 340
-const WIG_HEIGHT = 510
-const OUTPUT_WIDTH = 768
-const OUTPUT_HEIGHT = 1024
-const MAX_PHOTO_BYTES = 200 * 1024
-// flux.2 klein takes up to 4 reference images: the visitor photo + 3 wig photos
-// (catalog photos of a color are front, side and back on a mannequin)
+const WIG_WIDTH = 768
+const WIG_HEIGHT = 1024
+const MAX_PHOTO_BYTES = 700 * 1024
+// catalog photos of a color are front, side and back on a mannequin
 const MAX_WIG_IMAGES = 3
 
 const buildPrompt = (wigImagesCount) => [
@@ -21,6 +20,7 @@ const buildPrompt = (wigImagesCount) => [
   // without this the model keeps long original hair and only adds the wig bangs
   'Remove all of the person\'s original hair: none of it may be visible, including on the shoulders and neck.',
   'The new hair is exactly this wig — the same length, cut, volume, bangs, color and texture.',
+  'Match the wig\'s true hair shade: ignore the color cast of the mannequin photos and do not make the hair warmer, more orange or more saturated than it is in them.',
   'Keep the person\'s face, identity, expression, head position, clothing and background unchanged, the head stays facing the camera as in image 1.',
   'Photorealistic portrait photo.'
 ].join(' ')
@@ -37,9 +37,11 @@ const fetchWigImage = async (imageObj) => {
 // the photo is resized in the browser, so the body stays small
 export const config = {
   api: {
-    bodyParser: { sizeLimit: '400kb' }
+    bodyParser: { sizeLimit: '1mb' }
   }
 }
+
+const toImagePart = (data) => ({ type: 'image', mime_type: 'image/jpeg', data })
 
 const getMimeType = (base64) => (base64.startsWith('iVBOR') ? 'image/png' : 'image/jpeg')
 
@@ -60,7 +62,12 @@ export default async function handler(req, res) {
     return res.status(413).json({ error: 'photo_too_large' })
   }
 
+  // the key is a worker secret (.dev.vars locally), it must never reach the client
   const { env } = getCloudflareContext()
+  if (!env.GEMINI_API_KEY) {
+    console.error('Wig try-on failed: GEMINI_API_KEY is not set')
+    return res.status(500).json({ error: 'not_configured' })
+  }
 
   if (env.TRY_ON_LIMITER) {
     const { success } = await env.TRY_ON_LIMITER.limit({
@@ -87,37 +94,48 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'wig_image_unavailable' })
   }
 
-  const form = new FormData()
-  form.append('prompt', buildPrompt(wigImages.length))
-  form.append('input_image_0', new Blob([photoBytes], { type: 'image/jpeg' }), 'photo.jpg')
-  wigImages.forEach((image, index) => {
-    form.append(`input_image_${index + 1}`, new Blob([image], { type: 'image/jpeg' }), `wig-${index + 1}.jpg`)
-  })
-  form.append('width', String(OUTPUT_WIDTH))
-  form.append('height', String(OUTPUT_HEIGHT))
-  const formResponse = new Response(form)
-
   try {
-    const result = await env.AI.run(MODEL, {
-      multipart: {
-        body: formResponse.body,
-        contentType: formResponse.headers.get('content-type')
-      }
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': env.GEMINI_API_KEY,
+        'Content-Type': 'application/json',
+        'Api-Revision': API_REVISION
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        input: [
+          { type: 'text', text: buildPrompt(wigImages.length) },
+          toImagePart(photoMatch[1]),
+          ...wigImages.map((image) => toImagePart(Buffer.from(image).toString('base64')))
+        ],
+        response_format: { type: 'image', mime_type: 'image/jpeg', aspect_ratio: '3:4', image_size: '1K' }
+      }),
+      signal: AbortSignal.timeout(API_TIMEOUT_MS)
     })
 
-    if (!result?.image) {
+    if (!response.ok) {
+      console.error('Wig try-on failed:', response.status, await response.text())
+      // 402 — prepaid credits are used up, 429 — rate or spend limit
+      const quotaExceeded = response.status === 402 || response.status === 429
+      return res.status(quotaExceeded ? 503 : 502).json({
+        error: quotaExceeded ? 'quota_exceeded' : 'generation_failed'
+      })
+    }
+
+    const result = await response.json()
+    const image = result.steps
+      ?.filter((step) => step.type === 'model_output')
+      .flatMap((step) => step.content ?? [])
+      .find((part) => part.type === 'image')?.data
+    if (!image) {
+      console.error('Wig try-on returned no image, status:', result.status)
       return res.status(502).json({ error: 'generation_failed' })
     }
 
-    return res.status(200).json({
-      image: `data:${getMimeType(result.image)};base64,${result.image}`
-    })
+    return res.status(200).json({ image: `data:${getMimeType(image)};base64,${image}` })
   } catch (error) {
     console.error('Wig try-on failed:', error)
-    // 4006 — the daily free workers ai allocation is used up
-    const quotaExceeded = String(error?.message).includes('4006')
-    return res.status(quotaExceeded ? 503 : 502).json({
-      error: quotaExceeded ? 'quota_exceeded' : 'generation_failed'
-    })
+    return res.status(502).json({ error: 'generation_failed' })
   }
 }

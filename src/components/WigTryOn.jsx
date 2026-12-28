@@ -3,54 +3,33 @@ import { useTranslation } from '@/hooks/useTranslation'
 import Icon from './icon'
 import styles from './WigTryOn.module.css'
 
-// 3:4 portrait, below the 512px limit flux.2 has for reference images
-const PHOTO_WIDTH = 381
-const PHOTO_HEIGHT = 508
-// same framing as the generated image, the face is restored from it
-const ORIGINAL_WIDTH = 768
-const ORIGINAL_HEIGHT = 1024
+// 3:4 portrait, same framing as the generated image
+const PHOTO_WIDTH = 768
+const PHOTO_HEIGHT = 1024
 
 const ERROR_KEYS = {
   rate_limited: 'tryOn.errorRateLimited',
   quota_exceeded: 'tryOn.errorQuota'
 }
 
-// center-crops the source to 3:4 and resizes it to the given size
-const cropPhoto = (source, sourceWidth, sourceHeight, targetWidth, targetHeight) => {
-  const scale = Math.max(targetWidth / sourceWidth, targetHeight / sourceHeight)
+// center-crops the source to 3:4 and resizes it, so the worker only forwards it
+const preparePhoto = (source, sourceWidth, sourceHeight) => {
+  const scale = Math.max(PHOTO_WIDTH / sourceWidth, PHOTO_HEIGHT / sourceHeight)
   const width = sourceWidth * scale
   const height = sourceHeight * scale
 
   const canvas = document.createElement('canvas')
-  canvas.width = targetWidth
-  canvas.height = targetHeight
+  canvas.width = PHOTO_WIDTH
+  canvas.height = PHOTO_HEIGHT
   canvas.getContext('2d').drawImage(
     source,
-    (targetWidth - width) / 2,
-    (targetHeight - height) / 2,
+    (PHOTO_WIDTH - width) / 2,
+    (PHOTO_HEIGHT - height) / 2,
     width,
     height
   )
 
   return canvas.toDataURL('image/jpeg', 0.9)
-}
-
-// the small copy goes to the model, so the worker only forwards it
-const preparePhoto = (source, sourceWidth, sourceHeight) => ({
-  small: cropPhoto(source, sourceWidth, sourceHeight, PHOTO_WIDTH, PHOTO_HEIGHT),
-  original: cropPhoto(source, sourceWidth, sourceHeight, ORIGINAL_WIDTH, ORIGINAL_HEIGHT)
-})
-
-// the model redraws the face too, so the visitor's own face is put back;
-// mediapipe is heavy, it is loaded only when a try-on starts
-const keepOriginalFace = async (original, generated) => {
-  try {
-    const { restoreFace } = await import('@/utils/restoreFace')
-    return await restoreFace(original, generated)
-  } catch (error) {
-    console.error('Failed to restore face:', error)
-    return generated
-  }
 }
 
 const hasCamera = async () => {
@@ -145,21 +124,18 @@ export default function WigTryOn({ productId, variantId, onClose }) {
   const handleTryOn = async () => {
     setStatus('loading')
     setErrorKey(null)
-    import('@/utils/restoreFace')
-      .then(({ loadFaceLandmarker }) => loadFaceLandmarker())
-      .catch(() => {})
     try {
       const response = await fetch('/api/try-on', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId, variantId, photo: photo.small })
+        body: JSON.stringify({ productId, variantId, photo })
       })
       const data = await response.json()
       if (!response.ok) {
         showError(ERROR_KEYS[data.error] ?? 'tryOn.error')
         return
       }
-      setResult(await keepOriginalFace(photo.original, data.image))
+      setResult(data.image)
       setStatus('done')
     } catch (error) {
       console.error('Wig try-on failed:', error)
@@ -172,7 +148,7 @@ export default function WigTryOn({ productId, variantId, onClose }) {
       return <video ref={videoRef} className={`${styles.preview} ${styles.mirrored}`} autoPlay playsInline muted />
     }
     if (photo) {
-      return <img className={styles.preview} src={photo.original} alt={t('tryOn.photoAlt')} />
+      return <img className={styles.preview} src={photo} alt={t('tryOn.photoAlt')} />
     }
     return <span className={styles.placeholder}>{t('tryOn.photoPlaceholder')}</span>
   }

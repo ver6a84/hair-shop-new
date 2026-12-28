@@ -71,6 +71,7 @@ const ru = {
   },
   footer: {
     saveOnWigs: 'Как купить парик дешевле',
+    tryOn: 'Примерить парик онлайн',
     questions: 'Остались вопросы?',
     writeUsBefore: 'Вы можете',
     writeUsLink: 'написать нам',

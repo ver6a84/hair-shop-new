@@ -8,7 +8,7 @@ const BADGES = [
   { icon: 'store', key: 'badgeStore' },
   { icon: 'truck', key: 'badgeDelivery' },
   { icon: 'wallet', key: 'badgePayment' },
-  { icon: 'camera', key: 'badgeTryOn' },
+  { icon: 'camera', key: 'badgeTryOn', href: ROUTES.TRY_ON },
 ]
 
 export default function HomeHero() {
@@ -44,7 +44,9 @@ export default function HomeHero() {
             {BADGES.map((badge) => (
               <li key={badge.key} className={styles.badge}>
                 <UiIcon name={badge.icon} size={20} />
-                <span>{t(`home.hero.${badge.key}`)}</span>
+                {badge.href
+                  ? <Link href={badge.href}>{t(`home.hero.${badge.key}`)}</Link>
+                  : <span>{t(`home.hero.${badge.key}`)}</span>}
               </li>
             ))}
           </ul>

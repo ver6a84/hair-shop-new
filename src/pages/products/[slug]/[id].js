@@ -52,11 +52,17 @@ export async function getServerSideProps(context) {
   }
 
   return {
-    props: { product, initialVariant: Math.max(variantIndex, 0), similar },
+    props: {
+      product,
+      initialVariant: Math.max(variantIndex, 0),
+      similar,
+      // links from the try-on article open the try-on window right away
+      openTryOn: context.query['try-on'] === '1' && product.category === PRODUCT_CATEGORIES.WIGS,
+    },
   }
 }
 
-export default function ProductPage({ product, initialVariant = 0, similar = [] }) {
+export default function ProductPage({ product, initialVariant = 0, similar = [], openTryOn = false }) {
   const { t, locale } = useTranslation()
   const { addToCart } = useCart()
   const { isFavorite, toggleFavorite } = useFavorites()
@@ -65,7 +71,7 @@ export default function ProductPage({ product, initialVariant = 0, similar = [] 
   const [selectedVariant, setSelectedVariant] = useState(initialVariant)
   const [quantity, setQuantity] = useState(1)
   const [status, setStatus] = useState(null)
-  const [showTryOn, setShowTryOn] = useState(false)
+  const [showTryOn, setShowTryOn] = useState(openTryOn)
   const [showStickyBar, setShowStickyBar] = useState(false)
   const buyRef = useRef(null)
   const statusTimer = useRef(null)

@@ -71,6 +71,7 @@ const uk = {
   },
   footer: {
     saveOnWigs: 'Як купити перуку дешевше',
+    tryOn: 'Приміряти перуку онлайн',
     questions: 'Виникли запитання?',
     writeUsBefore: 'Ви можете',
     writeUsLink: 'написати нам',

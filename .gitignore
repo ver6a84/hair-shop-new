@@ -42,3 +42,6 @@ next-env.d.ts
 
 .open-next
 .wrangler
+
+# local secrets for wrangler / next dev
+.dev.vars*

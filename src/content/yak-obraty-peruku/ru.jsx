@@ -161,6 +161,10 @@ export default function Content() {
               ли товар ожиданиям.
             </li>
             <li>
+              <strong>Примерка по фото.</strong> Посмотрите, как модель будет выглядеть на вас:{' '}
+              <Link href="/prymirka-peruky-onlain">примерьте парик онлайн</Link> на своём фото.
+            </li>
+            <li>
               <strong>Связь с магазином.</strong> Если остались вопросы — напишите через{' '}
               <Link href="/contact_us">форму обратной связи</Link> или позвоните по
               номерам на <Link href="/contact">странице контактов</Link>.

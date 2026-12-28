@@ -9,9 +9,6 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "ai": {
-    "binding": "AI"
-  },
   // limits wig try-on generations per visitor ip (period can only be 10 or 60 seconds)
   "ratelimits": [
     {

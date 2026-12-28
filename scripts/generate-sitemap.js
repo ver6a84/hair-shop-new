@@ -31,6 +31,7 @@ const ROUTES = {
   HOW_TO_CHOOSE: '/yak-obraty-peruku',
   SHINE_SPRAY: '/sprey-dlya-blysku-shtuchnoho-volossya',
   SAVE_ON_WIGS: '/yak-kupyty-peruku-deshevshe',
+  TRY_ON: '/prymirka-peruky-onlain',
   PRIVACY: '/privacy',
   OFERTA: '/oferta'
 }

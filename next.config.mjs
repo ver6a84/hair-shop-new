@@ -25,7 +25,7 @@ const nextConfig = {
 
 export default nextConfig;
 
-// exposes cloudflare bindings (workers ai for the wig try-on) to `next dev`
+// exposes cloudflare bindings (rate limiter and gemini key for the wig try-on) to `next dev`
 if (process.env.NODE_ENV === 'development') {
   const { initOpenNextCloudflareForDev } = await import('@opennextjs/cloudflare')
   initOpenNextCloudflareForDev()

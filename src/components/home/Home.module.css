@@ -120,6 +120,11 @@
   color: var(--c-text-secondary);
 }
 
+.badge a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .badge svg {
   flex-shrink: 0;
   color: var(--c-primary);
