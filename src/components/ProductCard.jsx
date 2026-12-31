@@ -17,7 +17,9 @@ import Rating from '@/components/Rating.jsx'
 const HAIR_TYPE_TAG = { 1: 'natural', 2: 'synthetic' }
 
 export default function ProductCard({ product, className = '' }) {
-  const [selectedVariant, setSelectedVariant] = useState(0)
+  // start with the first colour in stock, the same one the product page opens by default
+  const defaultVariant = Math.max((product.variants || []).findIndex((variant) => variant.availability !== false), 0)
+  const [selectedVariant, setSelectedVariant] = useState(defaultVariant)
   const [isAdded, setIsAdded] = useState(false)
   const { t, locale } = useTranslation()
   const { addToCart } = useCart()
@@ -39,7 +41,9 @@ export default function ProductCard({ product, className = '' }) {
   const colorName = (variant) => getLocalizedField(variant, 'color_display_name', locale) || variant.color
   // products without colours (accessories) keep an empty row, so the cards stay aligned
   const hasColors = variants.some((variant) => variant.color)
-  const productPath = `/products/${CATEGORIES_URLS[product.category] || 'wigs'}/${product.id}`
+  // the picked colour goes into the link; the default one does not, so crawlers get the canonical url
+  const variantQuery = selected === variants[defaultVariant] ? '' : `?variant=${selected.id}`
+  const productPath = `/products/${CATEGORIES_URLS[product.category] || 'wigs'}/${product.id}${variantQuery}`
   const favorite = isFavorite(product.id)
   const tag = HAIR_TYPE_TAG[product.type]
   const isAvailable = selected.availability !== false

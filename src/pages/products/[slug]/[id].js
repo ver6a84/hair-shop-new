@@ -35,7 +35,9 @@ export async function getServerSideProps(context) {
   }
 
   // merchant feed links point at a specific colour: /products/wigs/<id>?variant=<variantId>
-  const variantIndex = product.variants.findIndex((v) => v.id === context.query.variant)
+  const requestedVariant = product.variants.findIndex((v) => v.id === context.query.variant)
+  // without a requested colour open the first one in stock, so the page (and its schema) is not "out of stock" by accident
+  const variantIndex = requestedVariant >= 0 ? requestedVariant : product.variants.findIndex((v) => v.availability)
 
   // similar: same category and length group; a failure here must not break the page
   let similar = []
@@ -62,7 +64,12 @@ export async function getServerSideProps(context) {
   }
 }
 
-export default function ProductPage({ product, initialVariant = 0, similar = [], openTryOn = false }) {
+// next keeps the page mounted between products, so the key resets the colour, quantity and other state
+export default function ProductPage(props) {
+  return <ProductView key={`${props.product.id}:${props.initialVariant}`} {...props} />
+}
+
+function ProductView({ product, initialVariant = 0, similar = [], openTryOn = false }) {
   const { t, locale } = useTranslation()
   const { addToCart } = useCart()
   const { isFavorite, toggleFavorite } = useFavorites()
@@ -166,20 +173,44 @@ export default function ProductPage({ product, initialVariant = 0, similar = [],
     return `${truncated} ${suffix}`
   })()
 
-  const schemaProduct = {
-    '@context': 'https://schema.org',
+  const schemaDescription = productDescription ? { description: productDescription.replace(/\s+/g, ' ').trim() } : {}
+  const schemaVariant = (variant, path) => ({
     '@type': 'Product',
-    name: productName,
-    sku: product.article,
-    image: getImageUrlByKey(currentVariant.images?.[0], { width: 600, height: 900 }),
-    ...(productDescription ? { description: productDescription.replace(/\s+/g, ' ').trim() } : {}),
+    ...(variant.images?.length ? { image: getImageUrlByKey(variant.images[0], { width: 600, height: 900 }) } : {}),
     offers: {
       '@type': 'Offer',
       priceCurrency: 'UAH',
-      price: String(currentVariant.price),
-      availability: available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: getLocalizedUrl(productPath, locale),
+      price: String(variant.price),
+      availability: variant.availability ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: getLocalizedUrl(path, locale),
     },
+  })
+  // several colours: a group listing all of them, the same whichever colour is selected.
+  // ids match the merchant feed: sku = id, productGroupID = item_group_id
+  const schemaProduct = {
+    '@context': 'https://schema.org',
+    ...(product.variants.length > 1
+      ? {
+          '@type': 'ProductGroup',
+          name: productName,
+          ...schemaDescription,
+          url: getLocalizedUrl(productPath, locale),
+          productGroupID: product.id,
+          variesBy: ['https://schema.org/color'],
+          hasVariant: product.variants.map((variant) => ({
+            ...schemaVariant(variant, `${productPath}?variant=${variant.id}`),
+            name: [productName, colorName(variant)].filter(Boolean).join(', '),
+            ...schemaDescription,
+            sku: variant.id,
+            ...(colorName(variant) ? { color: colorName(variant) } : {}),
+          })),
+        }
+      : {
+          ...schemaVariant(currentVariant, productPath),
+          name: productName,
+          ...schemaDescription,
+          sku: product.article,
+        }),
   }
 
   const price = <Price value={currentVariant.price} />
