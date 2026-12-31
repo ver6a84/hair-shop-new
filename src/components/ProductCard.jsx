@@ -16,7 +16,8 @@ import Rating from '@/components/Rating.jsx'
 
 const HAIR_TYPE_TAG = { 1: 'natural', 2: 'synthetic' }
 
-export default function ProductCard({ product, className = '' }) {
+// `fullWidthOnPhone`: the card takes the whole row on phones, so it needs a larger picture there
+export default function ProductCard({ product, className = '', fullWidthOnPhone = false }) {
   // start with the first colour in stock, the same one the product page opens by default
   const defaultVariant = Math.max((product.variants || []).findIndex((variant) => variant.availability !== false), 0)
   const [selectedVariant, setSelectedVariant] = useState(defaultVariant)
@@ -74,9 +75,10 @@ export default function ProductCard({ product, className = '' }) {
             src={getImageUrlByKey(selected.images[0], { width: 400, height: 534, quality: 90 })}
             srcSet={`
               ${getImageUrlByKey(selected.images[0], { width: 320, height: 427, quality: 90 })} 320w,
-              ${getImageUrlByKey(selected.images[0], { width: 600, height: 800, quality: 90 })} 600w
+              ${getImageUrlByKey(selected.images[0], { width: 600, height: 800, quality: 90 })} 600w${fullWidthOnPhone ? `,
+              ${getImageUrlByKey(selected.images[0], { width: 900, height: 1200, quality: 85 })} 900w` : ''}
             `}
-            sizes="(max-width: 640px) 230px, (max-width: 1024px) 50vw, 400px"
+            sizes={`(max-width: 639px) ${fullWidthOnPhone ? '100vw' : '230px'}, (max-width: 1024px) 50vw, 400px`}
             width={400}
             height={534}
             alt=""

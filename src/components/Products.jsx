@@ -83,7 +83,7 @@ export default function Products({ products, totalPages, totalProducts, page, pe
             {safeProducts.length > 0 ? (
               <div className={styles.grid}>
                 {safeProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id} product={product} fullWidthOnPhone />
                 ))}
               </div>
             ) : (
